@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "released": "2026-12-04",
+  "notes": [
+    "First release of TextSnap.",
+    "Auto scan finds the page, waits until all four corners are in view and the phone is steady, then scans once.",
+    "The page is cropped and straightened before its text is read, so the background is left out.",
+    "Edit the text, then tap Copy text to paste it into another app.",
+    "Works offline once opened online; pictures and text never leave your device."
+  ]
+}

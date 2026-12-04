@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>TextSnap unit tests</title>
+<style>body{font:15px/1.5 system-ui;margin:20px} .pass{color:#0a7d3b} .fail{color:#b3261e;font-weight:700}</style></head>
+<body><h1>TextSnap unit tests</h1><ol id="log"></ol>
+<script type="module">
+import { toGray, findPage, homography, project, warp, textLines, orderCorners, evenLight } from '../js/vision.js';
+import { assemble } from '../js/text.js';
+
+const results = [];
+const log = (ok, name, info = '') => {
+  results.push({ ok, name, info });
+  const li = document.createElement('li'); li.className = ok ? 'pass' : 'fail';
+  li.textContent = `${ok ? 'PASS' : 'FAIL'} ${name}${info ? ' - ' + info : ''}`; document.getElementById('log').append(li);
+};
+const test = async (name, fn) => { try { const r = await fn(); log(r !== false, name, typeof r === 'string' ? r : ''); } catch (e) { log(false, name, e.message); } };
+const eq = (a, b, msg) => { if (a !== b) throw new Error(`${msg}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
+
+/* a photo of a page: dark desk, light page given by its corners, optional text and shadow */
+function scene(w, h, corners, { text = true, shadow = false } = {}) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = '#5b4632'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 400; i++) { g.fillStyle = i % 2 ? '#4a3825' : '#6d5640'; g.fillRect((i * 137) % w, (i * 61) % h, 18, 3); }
+  g.fillStyle = '#ebe8e0'; g.beginPath(); corners.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); g.fill();
+  if (text) {
+    const m = homography(corners, 100, 140);
+    g.fillStyle = '#222';
+    for (let r = 0; r < 9; r++) for (let k = 0; k < 7; k++) {
+      const u = 12 + k * 11, v = 16 + r * 12, a = project(m, u, v), b = project(m, u + 8, v + 4);
+      g.fillRect(a.x, a.y, Math.max(2, b.x - a.x), Math.max(2, b.y - a.y));
+    }
+  }
+  if (shadow) { const s = g.createLinearGradient(0, 0, w, h); s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = s; g.fillRect(0, 0, w, h); }
+  return c;
+}
+const pageOf = c => { const g = c.getContext('2d'); return findPage(toGray(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height), c.width, c.height); };
+const P = (x, y) => ({ x, y });
+
+await test('homography maps the rectangle corners onto the page corners', () => {
+  const q = [P(30, 40), P(300, 20), P(320, 400), P(10, 380)], m = homography(q, 200, 300);
+  [[0, 0], [200, 0], [200, 300], [0, 300]].forEach(([u, v], i) => { const p = project(m, u, v); if (Math.hypot(p.x - q[i].x, p.y - q[i].y) > 1e-6) throw new Error('corner ' + i); });
+});
+await test('corners are ordered top-left, top-right, bottom-right, bottom-left', () => {
+  const o = orderCorners([P(300, 380), P(10, 20), P(5, 390), P(290, 10)]);
+  eq(JSON.stringify(o), JSON.stringify([P(10, 20), P(290, 10), P(300, 380), P(5, 390)]), 'order');
+});
+await test('whole tilted page in view is found ("ok") with its corners', () => {
+  const q = [P(90, 70), P(300, 90), P(285, 400), P(70, 380)], r = pageOf(scene(360, 480, q));
+  eq(r.status, 'ok', 'status');
+  const err = Math.max(...r.quad.map((p, i) => Math.hypot(p.x - q[i].x, p.y - q[i].y)));
+  if (err > 3) throw new Error('corner error ' + err.toFixed(1) + 'px');
+  return 'largest corner error ' + err.toFixed(1) + 'px';
+});
+await test('page with a corner outside the frame waits ("cut")', () => {
+  eq(pageOf(scene(360, 480, [P(120, 60), P(420, 40), P(330, 420), P(90, 400)])).status, 'cut', 'status');
+});
+await test('page filling the whole frame asks to move back ("cut")', () => {
+  eq(pageOf(scene(360, 480, [P(-10, -10), P(370, -10), P(370, 490), P(-10, 490)])).status, 'cut', 'status');
+});
+await test('far-away page asks to move closer ("small")', () => {
+  eq(pageOf(scene(360, 480, [P(130, 170), P(240, 170), P(240, 320), P(130, 320)])).status, 'small', 'status');
+});
+await test('desk with no page finds nothing ("none")', () => {
+  eq(pageOf(scene(360, 480, [P(0, 0), P(0, 0), P(0, 0), P(0, 0)], { text: false })).status, 'none', 'status');
+});
+await test('page found under a shadow', () => {
+  eq(pageOf(scene(360, 480, [P(60, 60), P(300, 70), P(290, 420), P(50, 410)], { shadow: true })).status, 'ok', 'status');
+});
+await test('straightening keeps the page the right way up', () => {
+  const c = document.createElement('canvas'); c.width = 200; c.height = 200; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 200, 200); g.fillStyle = '#f00'; g.fillRect(20, 20, 40, 40);
+  const out = warp(g.getImageData(0, 0, 200, 200).data, 200, 200, [P(20, 20), P(180, 30), P(170, 180), P(30, 170)], 400);
+  const px = (x, y) => Array.from(out.data.slice((y * out.width + x) * 4, (y * out.width + x) * 4 + 3));
+  eq(px(5, 5).join(), '255,0,0', 'top-left is red'); eq(px(out.width - 5, out.height - 5).join(), '255,255,255', 'bottom-right is white');
+});
+function textPage(lines) {
+  const c = document.createElement('canvas'); c.width = 600; c.height = 800; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 800); g.fillStyle = '#111'; g.font = '26px Georgia';
+  lines.forEach((t, i) => g.fillText(t, 40, 80 + i * 44));
+  return toGray(g.getImageData(0, 0, 600, 800).data, 600, 800);
+}
+await test('lines of text are detected on a page', () => {
+  const n = textLines(textPage(['The quick brown fox jumps over', 'the lazy dog near the river bank', 'while children play outside']), 600, 800).length;
+  if (n < 3) throw new Error(n + ' lines'); return n + ' lines';
+});
+await test('a blank page has no text lines', () => { eq(textLines(textPage([]), 600, 800).length, 0, 'lines'); });
+await test('lighting is evened out: shadowed paper turns white, ink stays dark', () => {
+  const w = 300, h = 100, d = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, paper = 230 - x * 0.5, ink = x % 40 < 3 && y > 40 && y < 60; d[i] = d[i + 1] = d[i + 2] = ink ? paper * 0.3 : paper; d[i + 3] = 255; }
+  const o = evenLight(d, w, h), at = (x, y) => o[(y * w + x) * 4];
+  if (at(280, 10) < 220) throw new Error('shadowed paper ' + at(280, 10)); if (at(281, 50) > 60) throw new Error('ink ' + at(281, 50));
+});
+
+const W = (text, confidence = 90) => ({ text, confidence });
+const L = (x0, x1, ...words) => ({ bbox: { x0, x1 }, words });
+await test('wrapped lines of a paragraph are joined, hyphenated words mended', () => {
+  const out = assemble([{ paragraphs: [{ lines: [L(0, 1000, W('The'), W('museum'), W('opens'), W('every')), L(0, 980, W('morning'), W('at'), W('nine'), W('and'), W('cl-')), L(0, 400, W('oses'), W('late.'))] }] }]);
+  eq(out, 'The museum opens every morning at nine and closes late.', 'text');
+});
+await test('paragraphs stay separate; short list lines keep their own line', () => {
+  const out = assemble([{ paragraphs: [
+    { lines: [L(0, 1000, W('First'), W('paragraph'), W('is'), W('long')), L(0, 300, W('end.'))] },
+    { lines: [L(0, 300, W('Milk')), L(0, 320, W('Bread')), L(0, 280, W('Eggs'))] },
+    { lines: [L(0, 1000, W('Total'), W('due'), W('today'), W('12.50')), L(0, 1000, W('Thank'), W('you'))] },
+  ] }]);
+  eq(out, 'First paragraph is long end.\n\nMilk\nBread\nEggs\n\nTotal due today 12.50\nThank you', 'text');
+});
+await test('smudges the reader was unsure about are dropped, real words kept', () => {
+  const out = assemble([{ paragraphs: [{ lines: [L(0, 500, W('~', 20), W('Hello'), W('world')), L(0, 500, W('|', 30), W('=', 25)), L(0, 500, W('|', 95), W('paintings.')), L(0, 500, W('ii', 10), W('_', 15), W('Ee', 20))] }] }]);
+  eq(out, 'Hello world paintings.', 'text');
+});
+
+await test('release.json and the offline worker carry the same version', async () => {
+  const rel = await (await fetch('../release.json')).json(), sw = await (await fetch('../sw.js')).text();
+  const v = (sw.match(/const VERSION = '([^']+)'/) || [])[1];
+  eq(v, rel.version, 'sw.js VERSION');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(rel.released)) throw new Error('released is not YYYY-MM-DD');
+  if (!Array.isArray(rel.notes) || !rel.notes.length) throw new Error('no notes');
+  return 'version ' + rel.version + ', released ' + rel.released;
+});
+await test('every file the offline worker keeps exists', async () => {
+  const sw = await (await fetch('../sw.js')).text(), files = JSON.parse(sw.match(/const FILES = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"').replace(/,\s*\]/, ']'));
+  const missing = [];
+  for (const f of files) if (!(await fetch('../' + f, { method: 'HEAD' })).ok) missing.push(f);
+  if (missing.length) throw new Error('missing ' + missing.join(', '));
+  return files.length + ' files';
+});
+
+window.__results = results;
+document.title = results.every(r => r.ok) ? 'ALL PASS' : 'FAILURES';
+</script></body></html>

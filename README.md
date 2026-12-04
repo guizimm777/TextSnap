@@ -1,0 +1,107 @@
+# TextSnap
+
+Point your phone at a printed page. TextSnap finds the page, waits until all four corners are in view and the phone is steady, scans it once, straightens it and reads the text. Fix any mistakes, tap **Copy text**, and paste it into another app.
+
+- Works offline after the first visit. Pictures and text never leave the device. There's no account and no tracking.
+- It's a web app: it runs in Safari on iPhone and iPad, and in Chrome on Android. Add it to the Home Screen to use it like an app.
+
+**Open it:** https://guizimm777.github.io/TextSnap/
+
+## Install on iPhone or iPad
+
+1. Open the link above in **Safari**, connected to the internet.
+2. Allow camera access when asked.
+3. Tap **Share**, then **Add to Home Screen**.
+4. Open TextSnap from the Home Screen once and leave it open for a minute while it stores its files (about 12 MB).
+   **Settings → About → Works offline** shows **Yes, ready** when it's done.
+
+After that it works in airplane mode. Use the Home Screen icon: Safari can clear the stored files of websites you haven't visited in a while, but not of Home Screen apps.
+
+On Android, open the link in Chrome, then use the menu and **Add to Home screen** (or **Install app**).
+
+## Using it
+
+| Screen | What you can do |
+|---|---|
+| **Scanner** (opens first) | Hold the phone over a page. The outline turns green and a bar fills while you hold steady; after about a second it scans by itself. **Scan now** captures straight away, for receipts, books or part of a page; if a whole page is outlined, only the page is kept. **Auto scan on/off** switches automatic capture. **Flashlight** switches the light, where the phone and browser allow it. **Settings** has the appearance, text language and About. |
+| **Text** | The text appears in an editable box. **Copy text** copies what's in the box, including your edits, and shows "Copied". **Reset / New scan** clears everything and reopens the camera; if you changed the text and haven't copied it, it asks first. If no text was found, it says why and offers **Try again**. |
+
+Prompts on the camera: *Point the camera at a printed page*, *Move back to fit the page*, *Move closer to the page*, *Hold steady*, *No text found on this page*.
+
+## How it works
+
+| Part | File | What it does |
+|---|---|---|
+| Page finding | `js/vision.js` | Ten times a second, a small copy of the camera frame is searched for the largest bright four-sided area that stands out from the background. A straight line is fitted to each edge to find the corners precisely. A page touching the frame edge counts as "not fully in view". |
+| Text check | `js/vision.js` | Before counting down, the page is straightened from a sharper frame and checked for rows of letter-like marks. |
+| Steadiness | `js/app.js` | The one-second countdown restarts whenever a corner moves more than 1.2% of the frame diagonal from where it was when the countdown began. It also restarts if the page leaves the frame. |
+| Capture | `js/app.js` | One full-resolution frame. The page is cut out and its perspective corrected (`warp`), with a thin margin trimmed. The camera then stops, which also turns the flashlight off. |
+| Reading | `js/ocr.js`, `js/text.js` | Lighting is evened out, then Tesseract (tesseract.js 5.1.1, running in the browser) reads the page. If it's unsure, it tries again on the plain picture and keeps the surer result. Lines that were wrapped are joined, short lines (lists, receipts) stay separate, paragraphs are separated by a blank line, and isolated specks are dropped. |
+| Offline | `sw.js` | A service worker stores every file of the release, including the text reader and its English and Portuguese language data, in `vendor/`. |
+| Release info | `release.json` | Version, release date and notes shown in **About**. They come from the installed files, so the date is the release date, not today's date. |
+
+## Releasing an update
+
+1. Change the code.
+2. In `release.json`, raise `version`, set `released` to the release date (`YYYY-MM-DD`) and replace `notes`.
+3. In `sw.js`, set `VERSION` to the same version. The tests check that they match.
+4. Run the tests (below), commit and push. GitHub Pages publishes within a minute or two. Phones pick up the new version the next time the app is opened online, and use it from the following launch.
+
+## Running and testing on Windows
+
+Requires Windows PowerShell 5.1 and Microsoft Edge. There's no build step.
+
+```powershell
+# serve the folder at http://localhost:8840/ (localhost may use the camera)
+powershell -ExecutionPolicy Bypass -File test\serve.ps1
+
+# unit tests: page finding, straightening, text detection, text assembly, release metadata
+powershell -ExecutionPolicy Bypass -File test\run-unit.ps1
+
+# acceptance test in headless Edge with a fake camera (makes a ~90 MB test video in %TEMP% the first time)
+powershell -ExecutionPolicy Bypass -File test\e2e.ps1
+```
+
+`test\e2e.ps1` plays a fake camera video of a page on a desk: first with one corner out of frame, then moving into view, then steady. It checks:
+- the app waits while the corner is out
+- it captures exactly once when the page is steady
+- the text can be edited, and a correction reaches the clipboard
+- Reset / New scan reopens the camera
+- the "Discard your edits?" question
+- the missing-flashlight message
+- Day / Night / Match phone settings, and that the choice is remembered
+- the About screen
+- a full scan with the web server switched off
+- the instructions shown when camera access is refused
+
+## What has been verified, and what still needs a real device
+
+Tested on 4 December 2026, in headless Microsoft Edge on Windows, with a fake camera and a computer-generated page. **Nothing has been tested on a physical iPhone, iPad or Android phone yet.**
+
+| Feature | Verified with fake camera and test page | Needs testing on a real device |
+|---|---|---|
+| Opens straight to the scanner, auto scan on | Yes | |
+| Waits while a corner is outside the frame; prompts | Yes | Real paper, lighting and backgrounds |
+| Captures exactly once after about 1 s steady; pauses | Yes | Hand shake, autofocus, slow phones |
+| Crop and perspective correction | Yes (corners within about 1 px) | Curled pages, books, pages on a white table |
+| Text reading, paragraphs, reading order | Yes (45 of 45 words, no junk, on a clean printed page) | Real photos: small print, glare, columns, receipts |
+| Edit, Copy text, "Copied" | Yes (clipboard checked) | Pasting into Notes |
+| Reset / New scan, unsaved-edit question | Yes | |
+| No readable text → Try again | Built, not tested end to end | Yes |
+| Flashlight | Only the "no flashlight" case | Yes. Safari on iPhone may not let websites use the light; then the button says "No flashlight" |
+| Flashlight off when leaving or backgrounding | Built (the camera stops) | Yes |
+| Day / Night / Match phone, remembered, follows the phone | Yes | |
+| About: version, Last updated, notes | Yes, also offline | |
+| Offline (airplane mode) | Yes, with the web server switched off | Yes: iOS storage rules for Home Screen apps |
+| Camera refused → how to enable it | Yes (refusal simulated) | The real browser prompts |
+| Screen reader labels and announcements | Labels in place, not tested with a screen reader | VoiceOver and TalkBack |
+
+## Known limits
+
+- Page finding expects a light page on a darker background. On a white table, use **Scan now**.
+- The text reader is weaker than Apple's or Google's built-in ones, especially on small, blurry or glossy print and on handwriting (which it can't read).
+- The first scan after opening the app takes a few seconds longer while the reader starts.
+
+## Licences
+
+The text reader in `vendor/` is tesseract.js and tesseract.js-core (Apache License 2.0; licence files included), with Tesseract language data (Apache License 2.0).

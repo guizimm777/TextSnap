@@ -1,0 +1,382 @@
+/* TextSnap: scanner and text screens. */
+import { toGray, findPage, warp, textLines, evenLight } from './vision.js';
+import { readText, warmUp } from './ocr.js';
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+};
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+
+/* ---------------- appearance ---------------- */
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+function applyAppearance(a) {
+  document.documentElement.dataset.theme = a;
+  const dark = a === 'night' || (a === 'auto' && darkQuery.matches);
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#0b0e1a' : '#f6f7fb';
+}
+const onSystemTheme = () => applyAppearance(store.get('appearance', 'auto'));
+if (darkQuery.addEventListener) darkQuery.addEventListener('change', onSystemTheme); else darkQuery.addListener(onSystemTheme);
+applyAppearance(store.get('appearance', 'auto'));
+
+/* ---------------- screens ---------------- */
+let screen = 'scanner';
+function show(name) {
+  screen = name;
+  $('scanner').hidden = name !== 'scanner';
+  $('textScreen').hidden = name !== 'text';
+  $(name === 'text' ? 'textTitle' : 'scanTitle').focus({ preventScroll: true });
+}
+
+/* ---------------- camera ---------------- */
+const video = $('video');
+let stream = null, track = null, starting = null, torchOn = false, torchOK = false, busy = false;
+
+function problem(kind) {
+  const p = $('camProblem'), body = $('camProblemBody');
+  if (!kind) { p.hidden = true; return; }
+  const text = {
+    denied: ['Camera access is off',
+      `<p>TextSnap needs the camera to scan pages. To turn it on:</p>
+       <ol>
+         <li><b>iPhone or iPad, in Safari:</b> tap <b>aA</b> (or the page menu) in the address bar, then <b>Website Settings → Camera → Allow</b>.</li>
+         <li><b>iPhone or iPad, from the Home Screen:</b> open the <b>Settings</b> app, then <b>Apps → Safari → Camera → Allow</b> (on older versions: <b>Safari → Camera</b>). Then close and reopen TextSnap.</li>
+         <li><b>Android, in Chrome:</b> tap the icon to the left of the address, then <b>Permissions → Camera → Allow</b>.</li>
+       </ol>
+       <p>Then tap <b>Try again</b>.</p>`],
+    nocam: ['No camera available',
+      `<p>This browser can’t use a camera here. Open TextSnap in <b>Safari</b> on iPhone or iPad, or <b>Chrome</b> on Android, using its <b>https://</b> address.</p>`],
+    error: ['The camera didn’t start',
+      `<p>Another app may be using the camera. Close it, then tap <b>Try again</b>.</p>`],
+  }[kind];
+  $('camProblemTitle').textContent = text[0];
+  body.innerHTML = text[1];
+  p.hidden = false;
+  say(text[0]);
+}
+
+function startCamera() {
+  if (stream || starting) return starting;
+  starting = (async () => {
+    problem(null);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { problem('nocam'); return; }
+    say('Starting the camera…');
+    let s;
+    try {
+      s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+    } catch (e) {
+      const n = e && e.name;
+      problem(n === 'NotAllowedError' || n === 'SecurityError' ? 'denied' : n === 'NotFoundError' || n === 'OverconstrainedError' || n === 'TypeError' ? 'nocam' : 'error');
+      return;
+    }
+    if (screen !== 'scanner' || document.hidden || busy) { s.getTracks().forEach(t => t.stop()); return; }
+    stream = s; track = s.getVideoTracks()[0]; torchOn = false;
+    video.srcObject = s;
+    try { await video.play(); } catch (e) {}
+    if (!video.videoWidth) await new Promise(r => video.addEventListener('loadedmetadata', r, { once: true }));
+    checkTorch(); setTimeout(checkTorch, 800);
+    startLoop();
+  })();
+  return starting.finally(() => { starting = null; });
+}
+
+function stopCamera() {
+  stopLoop();
+  if (track && torchOn) { try { track.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {} }
+  torchOn = false;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = track = null;
+  video.srcObject = null;
+  outline(null);
+  paintTorch();
+}
+
+/* ---------------- flashlight ---------------- */
+function checkTorch() {
+  let caps = {};
+  try { caps = track && track.getCapabilities ? track.getCapabilities() : {}; } catch (e) {}
+  torchOK = !!caps.torch;
+  paintTorch();
+}
+function paintTorch() {
+  const b = $('torch');
+  b.setAttribute('aria-pressed', torchOn ? 'true' : 'false');
+  b.setAttribute('aria-disabled', torchOK ? 'false' : 'true');
+  $('torchLabel').textContent = !torchOK ? 'No flashlight' : torchOn ? 'Flashlight on' : 'Flashlight off';
+}
+$('torch').onclick = async () => {
+  if (!track || !torchOK) { notice('This phone or browser doesn’t let the app use the flashlight'); return; }
+  const want = !torchOn;
+  try { await track.applyConstraints({ advanced: [{ torch: want }] }); torchOn = want; }
+  catch (e) { torchOK = false; notice('The flashlight could not be switched on'); }
+  paintTorch();
+};
+
+/* ---------------- automatic page finding ---------------- */
+const A = document.createElement('canvas'), ag = A.getContext('2d', { willReadFrequently: true });
+const T = document.createElement('canvas'), tg = T.getContext('2d', { willReadFrequently: true });
+let loopT = null, last = null, prevQuad = null, steadySince = 0, textOK = null, textAt = 0, auto = true, said = '';
+
+let noticeUntil = 0;
+function say(m) { if (performance.now() < noticeUntil) return; if (m !== said) { said = m; $('prompt').textContent = m; } }
+/* a message answering something the user did; the camera prompts wait 3 seconds before replacing it */
+function notice(m) { noticeUntil = 0; say(m); noticeUntil = performance.now() + 3000; }
+function outline(quad, cls = '') {
+  const o = $('overlay');
+  if (video.videoWidth) o.setAttribute('viewBox', `0 0 ${video.videoWidth} ${video.videoHeight}`);
+  $('outline').setAttribute('points', quad ? quad.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') : '');
+  o.setAttribute('class', 'overlay ' + cls);
+}
+function countdown(p) {
+  $('countdown').hidden = p == null;
+  if (p != null) $('countdown').firstElementChild.style.width = Math.min(100, p * 100) + '%';
+}
+function startLoop() { stopLoop(); prevQuad = null; steadySince = 0; textOK = null; loopT = setTimeout(step, 60); }
+function stopLoop() { clearTimeout(loopT); loopT = null; countdown(null); }
+function step() {
+  loopT = null;
+  if (!stream || busy || screen !== 'scanner') return;
+  if (!$('settings').open) { try { analyse(); } catch (e) { console.error(e); } }
+  if (stream && !busy && !loopT) loopT = setTimeout(step, 80);
+}
+
+function size(canvas, w, h) { if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } }
+
+function analyse() {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (!vw) return;
+  const s = 480 / Math.max(vw, vh), w = Math.round(vw * s), h = Math.round(vh * s);
+  size(A, w, h); ag.drawImage(video, 0, 0, w, h);
+  const r = findPage(toGray(ag.getImageData(0, 0, w, h).data, w, h), w, h);
+  const quad = r.quad ? r.quad.map(p => ({ x: p.x / s, y: p.y / s })) : null, now = performance.now();
+  last = { status: r.status, quad, at: now };
+
+  if (r.status !== 'ok') {
+    prevQuad = null; textOK = null; countdown(null);
+    outline(quad, 'cut');
+    say(r.status === 'cut' ? 'Move back to fit the page' : r.status === 'small' ? 'Move closer to the page'
+      : auto ? 'Point the camera at a printed page' : 'Tap Scan now to capture what you see');
+    return;
+  }
+  /* steady = every corner has stayed close to where it was when the countdown began; slow drift counts as moving */
+  const moved = prevQuad ? Math.max(...quad.map((p, i) => Math.hypot(p.x - prevQuad[i].x, p.y - prevQuad[i].y))) / Math.hypot(vw, vh) : 1;
+  if (moved > 0.012) { prevQuad = quad; steadySince = now; textOK = null; countdown(null); outline(quad); say('Hold steady'); return; }
+  if (textOK === null || (!textOK && now - textAt > 700)) { textOK = hasText(quad); textAt = now; }
+  if (!textOK) { steadySince = now; countdown(null); outline(quad); say('No text found on this page'); return; }
+  outline(quad, 'ready');
+  if (!auto) { countdown(null); say('Page found. Tap Scan now'); return; }
+  const p = (now - steadySince) / 1000;
+  countdown(p); say('Hold steady');
+  if (p >= 1) capture(quad);
+}
+
+/** Is there lettering inside the page? Looks at a sharper copy of the frame, straightened. */
+function hasText(quad) {
+  const vw = video.videoWidth, vh = video.videoHeight, s = Math.min(1, 1280 / Math.max(vw, vh));
+  const w = Math.round(vw * s), h = Math.round(vh * s);
+  size(T, w, h); tg.drawImage(video, 0, 0, w, h);
+  const page = warp(tg.getImageData(0, 0, w, h).data, w, h, quad.map(p => ({ x: p.x * s, y: p.y * s })), 900);
+  return textLines(toGray(page.data, page.width, page.height), page.width, page.height).length >= 2;
+}
+
+/* ---------------- capture and read ---------------- */
+let job = 0, ocrText = '', lastCopied = null, captures = 0;
+
+function inset(q, f) {
+  const cx = q.reduce((s, p) => s + p.x, 0) / 4, cy = q.reduce((s, p) => s + p.y, 0) / 4;
+  return q.map(p => ({ x: p.x + (cx - p.x) * f * 2, y: p.y + (cy - p.y) * f * 2 }));
+}
+function canvasOf(img) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  c.getContext('2d').putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
+  return c;
+}
+const free = c => { if (c) { c.width = 0; c.height = 0; } };
+
+async function capture(quad) {
+  if (busy || !stream) return;
+  busy = true; stopLoop();
+  document.body.dataset.captures = ++captures;
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const frame = document.createElement('canvas'); frame.width = vw; frame.height = vh;
+  const fg = frame.getContext('2d'); fg.drawImage(video, 0, 0);
+  $('flash').hidden = false; setTimeout(() => { $('flash').hidden = true; }, 120);
+  stopCamera();
+
+  const id = ++job;
+  ocrText = ''; lastCopied = null;
+  $('out').value = ''; $('out').disabled = true; $('copy').disabled = true;
+  $('out').hidden = $('outLabel').hidden = false; $('noText').hidden = true;
+  $('wordCount').textContent = '';
+  reading(0, 'Preparing the scan');
+  show('text');
+  await nextFrame();
+
+  let page;
+  /* shrink the outline a little so the page's own edge and the desk behind it are left out */
+  if (quad) page = warp(fg.getImageData(0, 0, vw, vh).data, vw, vh, inset(quad, 0.012), 2200);
+  else {
+    const s = Math.min(1, 2200 / Math.max(vw, vh)), c = document.createElement('canvas');
+    c.width = Math.round(vw * s); c.height = Math.round(vh * s); c.getContext('2d').drawImage(frame, 0, 0, c.width, c.height);
+    page = c.getContext('2d').getImageData(0, 0, c.width, c.height); free(c);
+  }
+  free(frame);
+  const view = canvasOf(page);
+  $('shot').src = view.toDataURL('image/jpeg', 0.85); free(view);
+
+  const lang = store.get('lang', 'eng');
+  let result = { text: '', confidence: 0 };
+  try {
+    const clean = canvasOf({ data: evenLight(page.data, page.width, page.height), width: page.width, height: page.height });
+    result = await readText(clean, lang, (p, label) => id === job && reading(p, label));
+    free(clean);
+    /* if the reader was unsure, try again on the unprocessed picture and keep the surer reading */
+    if (id === job && result.confidence < 65) {
+      const plain = canvasOf(page);
+      const second = await readText(plain, lang, (p, label) => id === job && reading(p, label + ' (second try)'));
+      free(plain);
+      if (second.text && (!result.text || second.confidence > result.confidence)) result = second;
+    }
+  } catch (e) {
+    console.error(e);
+  }
+  if (id !== job) return;
+  showResult(result.text);
+}
+
+function reading(p, label) {
+  $('reading').hidden = false;
+  $('readingLabel').textContent = `${label}… ${Math.round(p * 100)}%`;
+  $('readingBar').style.width = Math.round(p * 100) + '%';
+}
+
+function showResult(text) {
+  $('reading').hidden = true;
+  ocrText = text;
+  const none = !text.trim();
+  $('noText').hidden = !none;
+  $('out').hidden = $('outLabel').hidden = none;
+  $('out').disabled = none; $('copy').disabled = none;
+  $('out').value = text;
+  countWords();
+  if (none) $('tryAgain').focus();
+}
+function countWords() {
+  const n = ($('out').value.match(/\S+/g) || []).length;
+  $('wordCount').textContent = n ? `${n} word${n === 1 ? '' : 's'}` : '';
+}
+$('out').addEventListener('input', countWords);
+
+/* ---------------- copy ---------------- */
+async function writeClipboard(t) {
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t); return true; } } catch (e) {}
+  const o = $('out');
+  try { o.focus(); o.select(); o.setSelectionRange(0, t.length); const ok = document.execCommand('copy'); o.setSelectionRange(t.length, t.length); return ok; }
+  catch (e) { return false; }
+}
+let copiedT;
+$('copy').onclick = async () => {
+  const t = $('out').value;
+  if (!t) return;
+  const b = $('copy');
+  if (await writeClipboard(t)) {
+    lastCopied = t;
+    b.textContent = 'Copied ✓'; $('copyStatus').textContent = 'Copied';
+  } else {
+    b.textContent = 'Couldn’t copy'; $('copyStatus').textContent = 'Could not copy. Select the text and use Copy from the menu.';
+  }
+  clearTimeout(copiedT);
+  copiedT = setTimeout(() => { b.textContent = 'Copy text'; $('copyStatus').textContent = ''; }, 2000);
+};
+
+/* ---------------- reset / new scan ---------------- */
+function ask() {
+  const d = $('confirm');
+  return new Promise(res => {
+    d.returnValue = '';
+    d.addEventListener('close', () => res(d.returnValue === 'discard'), { once: true });
+    d.showModal();
+  });
+}
+async function newScan(check) {
+  const t = $('out').value;
+  if (check && t.trim() && t !== ocrText && t !== lastCopied && !(await ask())) { $('out').focus(); return; }
+  job++;
+  ocrText = ''; lastCopied = null;
+  $('out').value = ''; $('shot').removeAttribute('src'); $('shotBox').open = false; $('wordCount').textContent = '';
+  busy = false;
+  show('scanner');
+  startCamera();
+}
+$('reset').onclick = () => newScan(true);
+$('tryAgain').onclick = () => newScan(false);
+
+/* ---------------- scanner buttons ---------------- */
+$('shutter').onclick = () => {
+  if (busy) return;
+  if (!stream) { startCamera(); return; }
+  const fresh = last && performance.now() - last.at < 500 && last.status === 'ok' ? last.quad : null;
+  capture(fresh);
+};
+$('auto').onclick = () => {
+  auto = !auto;
+  $('auto').setAttribute('aria-pressed', auto ? 'true' : 'false');
+  $('autoLabel').textContent = auto ? 'Auto scan on' : 'Auto scan off';
+  steadySince = performance.now();
+};
+$('camRetry').onclick = () => startCamera();
+
+/* the flashlight and camera go off whenever the app is hidden; the camera comes back on return */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopCamera();
+  else if (screen === 'scanner' && !busy) startCamera();
+});
+addEventListener('pagehide', stopCamera);
+
+/* ---------------- settings and about ---------------- */
+let release = null;
+const formatDate = iso => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+};
+async function loadRelease() {
+  try { release = await (await fetch('release.json')).json(); } catch (e) { release = null; }
+  $('aboutVersion').textContent = release ? release.version : 'Unknown';
+  $('aboutDate').textContent = release ? formatDate(release.released) : 'Unknown';
+  $('aboutNotes').innerHTML = '';
+  for (const n of release ? release.notes : []) { const li = document.createElement('li'); li.textContent = n; $('aboutNotes').append(li); }
+}
+async function offlineStatus() {
+  let msg = 'Not available in this browser';
+  if ('serviceWorker' in navigator && window.caches && release) {
+    try {
+      const c = await caches.open('textsnap-' + release.version);
+      msg = (await c.match('__ready__')) ? 'Yes, ready' : 'Not yet. Keep the app open while online for a minute.';
+    } catch (e) {}
+  }
+  $('aboutOffline').textContent = msg;
+}
+$('openSettings').onclick = () => {
+  const a = store.get('appearance', 'auto');
+  document.querySelectorAll('input[name="appearance"]').forEach(r => { r.checked = r.value === a; });
+  $('lang').value = store.get('lang', 'eng');
+  offlineStatus();
+  countdown(null);
+  $('settings').showModal();
+};
+document.querySelectorAll('input[name="appearance"]').forEach(r => r.addEventListener('change', () => {
+  store.set('appearance', r.value); applyAppearance(r.value);
+}));
+$('lang').addEventListener('change', () => { store.set('lang', $('lang').value); warmUp($('lang').value); });
+$('settings').addEventListener('close', () => { steadySince = performance.now(); $('openSettings').focus(); });
+
+/* for the automated tests: what the scanner currently sees */
+window.textsnapDebug = () => ({ last, steadySince });
+
+/* ---------------- start ---------------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+paintTorch();
+loadRelease();
+startCamera();
+warmUp(store.get('lang', 'eng'));

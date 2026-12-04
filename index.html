@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TextSnap</title>
+<meta name="description" content="Point your phone at a printed page, scan it and copy the text. Works offline; nothing leaves your device.">
+<meta name="theme-color" content="#f6f7fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TextSnap">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<script>
+  /* apply the saved appearance before anything is drawn, so the page never flashes the wrong colours */
+  try { const a = localStorage.getItem('appearance'); if (a === 'day' || a === 'night') document.documentElement.dataset.theme = a; } catch (e) {}
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Screen 1: Scanner -->
+<section id="scanner" class="screen scanner" aria-labelledby="scanTitle">
+  <header class="topbar">
+    <h1 id="scanTitle" tabindex="-1">TextSnap</h1>
+    <button id="openSettings" class="pill" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm8.4-2.6.1-.9-.1-.9 2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.6-.9L16 3.6h-4l-.4 2.6c-.6.2-1.1.5-1.6.9l-2.4-1-2 3.4 2 1.6-.1.9.1.9-2 1.6 2 3.4 2.4-1c.5.4 1 .7 1.6.9l.4 2.6h4l.4-2.6c.6-.2 1.1-.5 1.6-.9l2.4 1 2-3.4-2-1.6Z"/></svg>
+      Settings
+    </button>
+  </header>
+
+  <div class="stage" id="stage">
+    <video id="video" playsinline muted autoplay aria-label="Camera view"></video>
+    <svg id="overlay" class="overlay" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><polygon id="outline" points=""/></svg>
+    <div class="prompt-wrap">
+      <p id="prompt" class="prompt" role="status" aria-live="polite">Starting the camera…</p>
+      <div id="countdown" class="countdown" hidden><i></i></div>
+    </div>
+    <div id="flash" class="flash" hidden></div>
+
+    <div id="camProblem" class="problem" hidden>
+      <h2 id="camProblemTitle">Camera access is off</h2>
+      <div id="camProblemBody"></div>
+      <button id="camRetry" class="primary big" type="button">Try again</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="torch" class="tool" type="button" aria-pressed="false">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 2h10v4l-3 4v12h-4V10L7 6V2Zm4 10v3h2v-3h-2Z"/></svg>
+      <span id="torchLabel">Flashlight off</span>
+    </button>
+    <button id="shutter" class="shutter" type="button" aria-describedby="shutterHint">
+      <span class="ring"><span class="dot"></span></span>
+      <span class="label">Scan now</span>
+    </button>
+    <span id="shutterHint" class="sr-only">Captures what the camera sees now. If a whole page is outlined, only the page is kept.</span>
+    <button id="auto" class="tool" type="button" aria-pressed="true">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h5v2H6v3H4V4Zm11 0h5v5h-2V6h-3V4ZM4 15h2v3h3v2H4v-5Zm14 3v-3h2v5h-5v-2h3ZM9 9h6v6H9V9Z"/></svg>
+      <span id="autoLabel">Auto scan on</span>
+    </button>
+  </div>
+</section>
+
+<!-- Screen 2: Text -->
+<section id="textScreen" class="screen text" aria-labelledby="textTitle" hidden>
+  <header class="topbar">
+    <h1 id="textTitle" tabindex="-1">Text</h1>
+    <span id="wordCount" class="muted"></span>
+  </header>
+
+  <div class="text-body">
+    <div id="reading" class="reading" role="status" aria-live="polite">
+      <p id="readingLabel">Reading text…</p>
+      <div class="bar"><i id="readingBar"></i></div>
+    </div>
+
+    <div id="noText" class="notice" hidden>
+      <h2>No readable text found</h2>
+      <p>The scan did not contain text the app could read. This happens when the page is blurry, too dark, very small in the picture, or handwritten.</p>
+      <p>Try again with the page flat, well lit and filling most of the screen.</p>
+      <button id="tryAgain" class="primary big" type="button">Try again</button>
+    </div>
+
+    <label for="out" class="field-label" id="outLabel">Recognized text. You can edit it before copying.</label>
+    <textarea id="out" spellcheck="true" autocapitalize="sentences" disabled></textarea>
+
+    <details id="shotBox">
+      <summary>Show scanned image</summary>
+      <img id="shot" alt="The scanned page, cropped and straightened">
+    </details>
+  </div>
+
+  <div class="actions">
+    <button id="copy" class="primary big" type="button" disabled>Copy text</button>
+    <button id="reset" class="big" type="button">Reset / New scan</button>
+  </div>
+  <p id="copyStatus" class="sr-only" role="status" aria-live="assertive"></p>
+</section>
+
+<!-- Settings and About -->
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog" class="sheet">
+    <header class="topbar">
+      <h2 id="settingsTitle">Settings</h2>
+      <button class="pill" value="close" type="submit">Done</button>
+    </header>
+
+    <fieldset class="group">
+      <legend>Appearance</legend>
+      <label class="choice"><input type="radio" name="appearance" value="auto"> Match phone</label>
+      <label class="choice"><input type="radio" name="appearance" value="day"> Day</label>
+      <label class="choice"><input type="radio" name="appearance" value="night"> Night</label>
+    </fieldset>
+
+    <div class="group">
+      <label for="lang" class="legend">Text language</label>
+      <select id="lang">
+        <option value="eng">English</option>
+        <option value="por">Portuguese (Português)</option>
+        <option value="eng+por">English and Portuguese</option>
+      </select>
+    </div>
+
+    <section class="group about" aria-labelledby="aboutTitle">
+      <h3 id="aboutTitle">About TextSnap</h3>
+      <dl>
+        <dt>Version</dt><dd id="aboutVersion">…</dd>
+        <dt>Last updated</dt><dd id="aboutDate">…</dd>
+        <dt>Works offline</dt><dd id="aboutOffline">Checking…</dd>
+      </dl>
+      <h4>What’s new</h4>
+      <ul id="aboutNotes"></ul>
+      <p class="muted">Pictures and text stay on this device. No account, no tracking.</p>
+    </section>
+  </form>
+</dialog>
+
+<!-- Asked before throwing away edited text that was not copied -->
+<dialog id="confirm" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+  <form method="dialog" class="sheet small">
+    <h2 id="confirmTitle">Discard your edits?</h2>
+    <p id="confirmBody">You changed the text but haven’t copied the latest version.</p>
+    <div class="actions inline">
+      <button value="discard" class="danger big" type="submit">Discard and scan</button>
+      <button value="keep" class="big" type="submit" autofocus>Keep editing</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="vendor/tesseract/tesseract.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
