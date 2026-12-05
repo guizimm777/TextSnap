@@ -1,6 +1,6 @@
 /* Offline support: keeps every file of this release on the device.
    VERSION must match "version" in release.json (the tests check this). */
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const CACHE = 'textsnap-' + VERSION;
 const FILES = [
   './', 'index.html', 'styles.css', 'release.json', 'manifest.webmanifest',

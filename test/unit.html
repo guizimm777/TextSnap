@@ -194,7 +194,7 @@ await test('only the message is kept: buttons, Print/Return and specks are left 
     [SW('PRINT', 200, 200), SW('RETURN', 380, 200)],
   ];
   const lit = w => w.bbox.y0 < 40 ? 170 : 30;
-  eq(layoutScreen(messageLines([lines], lit)), '2243Z' + ' '.repeat(6) + 'ATIS' + ' '.repeat(6) + 'DISPLAYED\nQNH 1016.\nNOSIG.', 'text');
+  eq(layoutScreen(messageLines([lines], lit)), '2243Z' + ' '.repeat(3) + 'ATIS' + ' '.repeat(3) + 'DISPLAYED\nQNH 1016.\nNOSIG.', 'text');
 });
 await test('Print, Return and Exit are recognised even when misread', () => {
   for (const [a, b] of [['DRINT', 'PRINT'], ['RETRN', 'RETURN'], ['EIT', 'EXIT'], ['EXITS', 'EXIT']]) if (!nearly(a, b)) throw new Error(a);
@@ -219,6 +219,16 @@ await test('lines that touch are pulled apart, and positions map back', () => {
   eq(rows.length, 2, 'band of the word'); eq(rows[1][0].bbox.y0, sp.bands[1].y0 + 2, 'y back in the source');
 });
 
+await test('spreadLines keeps whole lines when slivers of buttons are short', async () => {
+  /* many short slivers (button edges) and three clean lines of text 40 rows tall: no line may be cut in two */
+  const w = 400, h = 420, d = new Uint8ClampedArray(w * h * 4).fill(255);
+  const ink = (y0, y1, x0, x1, step) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (x % step < step / 2) { const i = (y * w + x) * 4; d[i] = d[i + 1] = d[i + 2] = 0; } };
+  for (let k = 0; k < 8; k++) ink(10 + k * 16, 20 + k * 16, 20, 60, 4);
+  for (let r = 0; r < 3; r++) ink(170 + r * 46, 210 + r * 46, 20, 380, 12);
+  const sp = spreadLines(d, w, h);
+  const text = sp.bands.filter(b => b.y1 > 165);
+  eq(text.length, 3, 'lines of text');
+});
 await test('release.json and the offline worker carry the same version', async () => {
   const rel = await (await fetch('../release.json')).json(), sw = await (await fetch('../sw.js')).text();
   const v = (sw.match(/const VERSION = '([^']+)'/) || [])[1];

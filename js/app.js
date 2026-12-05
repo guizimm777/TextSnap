@@ -351,14 +351,30 @@ function showResult(text, part, unclear = false) {
   /* screens keep their columns: evenly spaced lettering, no wrapping */
   const mono = !!full && full.kind === 'screen';
   $('out').classList.toggle('mono', mono); $('out').wrap = mono ? 'off' : 'soft';
+  fitText();
   countWords();
   if (none) $('tryAgain').focus();
 }
+/** Screen text: letters sized so the longest line fits the box (between 11 and 18 pixels); longer lines scroll sideways. */
+let letterWidth = 0;
+function fitText() {
+  const o = $('out');
+  if (!o.classList.contains('mono')) { o.style.fontSize = ''; return; }
+  if (!letterWidth) {
+    const g = document.createElement('canvas').getContext('2d');
+    g.font = '100px ' + getComputedStyle(o).fontFamily;
+    letterWidth = g.measureText('MMMMMMMMMM').width / 1000 || 0.6;
+  }
+  const longest = Math.max(1, ...o.value.split('\n').map(l => l.length));
+  const cs = getComputedStyle(o), room = o.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2;
+  o.style.fontSize = Math.max(11, Math.min(18, Math.floor(room / (longest * letterWidth) * 10) / 10)) + 'px';
+}
+addEventListener('resize', fitText);
 function countWords() {
   const n = ($('out').value.match(/\S+/g) || []).length;
   $('wordCount').textContent = n ? `${n} word${n === 1 ? '' : 's'}` : '';
 }
-$('out').addEventListener('input', countWords);
+$('out').addEventListener('input', () => { countWords(); fitText(); });
 
 /* ---------------- copy ---------------- */
 async function writeClipboard(t) {
@@ -531,9 +547,10 @@ function takePhoto() {
   $('photoInput').click();
 }
 $('photo').onclick = takePhoto;
+$('library').onclick = () => { if (busy) return; $('libraryInput').value = ''; $('libraryInput').click(); };
 $('photoNoText').onclick = () => { job++; busy = false; takePhoto(); };
-$('photoInput').addEventListener('change', async () => {
-  const file = $('photoInput').files && $('photoInput').files[0];
+async function readFile(input) {
+  const file = input.files && input.files[0];
   if (!file || busy) return;
   busy = true; stopCamera();
   const url = URL.createObjectURL(file);
@@ -549,8 +566,11 @@ $('photoInput').addEventListener('change', async () => {
     console.error(e);
     busy = false; show('scanner'); startCamera(); notice('That photo could not be opened');
   } finally { URL.revokeObjectURL(url); }
-});
-$('photoInput').addEventListener('cancel', () => { if (!busy && screen === 'scanner') startCamera(); });
+}
+for (const id of ['photoInput', 'libraryInput']) {
+  $(id).addEventListener('change', () => readFile($(id)));
+  $(id).addEventListener('cancel', () => { if (!busy && screen === 'scanner') startCamera(); });
+}
 
 /* the flashlight and camera go off whenever the app is hidden; the camera comes back on return */
 document.addEventListener('visibilitychange', () => {
