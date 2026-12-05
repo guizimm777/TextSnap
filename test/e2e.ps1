@@ -1,7 +1,7 @@
 # End-to-end test in headless Edge with a fake camera, following the acceptance test:
 # wait while a corner is outside -> capture exactly once when steady -> editable text -> correct a word ->
 # Copy text -> clipboard holds the correction -> Reset / New scan -> camera ready.
-# Then: unsaved-edit question, flashlight without hardware, appearance, About, camera refused,
+# Then: unsaved-edit question, no flashlight button, appearance, About, camera refused,
 # and the whole scan again with the web server switched off (offline).
 param([string]$Shots = $env:TEMP)
 $ErrorActionPreference = 'Stop'
@@ -40,7 +40,7 @@ try {
   $c = Invoke-Js "document.body.dataset.captures || '0'"
   Check 'prompt says "Move back to fit the page" while a corner is out' $true
   Check 'nothing captured while a corner is out' ($c -eq '0') "captures=$c"
-  Check 'starts in Auto Scan mode' ((Invoke-Js "document.getElementById('auto').getAttribute('aria-pressed')") -eq 'true')
+  Check 'starts with automatic scanning on' ((Invoke-Js "localStorage.getItem('auto') !== 'off'") -eq $true)
   $prompts = @{}
   $sw = [Diagnostics.Stopwatch]::StartNew()
   while ($sw.ElapsedMilliseconds -lt 20000 -and (Invoke-Js "document.body.dataset.captures || '0'") -eq '0') {
@@ -103,18 +103,17 @@ try {
   [void](Wait-Js "!document.getElementById('scanner').hidden && document.getElementById('video').readyState >= 2" 10000)
   Check '"Discard and scan" reopens the camera' $true
 
-  '--- 6. Flashlight on a camera without one'
-  Check 'button says "No flashlight"' ((Invoke-Js "document.getElementById('torchLabel').textContent") -eq 'No flashlight')
-  Invoke-Tap '#torch'; Start-Sleep -Milliseconds 200
-  Check 'tapping it explains instead of failing' ((Invoke-Js "document.getElementById('prompt').textContent") -like '*flashlight*')
+  '--- 6. Simple scanner'
+  Check 'no flashlight button (it only causes glare on screens)' ((Invoke-Js "!document.getElementById('torch')") -eq $true)
 
   '--- 7. Settings: appearance and About'
-  Invoke-Tap '#auto'
   Invoke-Tap '#openSettings'; Start-Sleep -Milliseconds 300
+  Check 'Settings shows automatic scanning on' (Invoke-Js "document.getElementById('autoScan').checked")
+  Invoke-Tap '#autoScan'
   Check 'Match phone is the default' (Invoke-Js "document.querySelector('input[value=auto]').checked")
-  Check 'About shows version from release metadata' ((Invoke-Js "document.getElementById('aboutVersion').textContent") -eq '1.0.0')
+  Check 'About shows version from release metadata' ((Invoke-Js "document.getElementById('aboutVersion').textContent") -eq '2.0.0')
   $d = Invoke-Js "document.getElementById('aboutDate').textContent"
-  Check 'About shows "Last updated" date of this release' ($d -match '2026' -and $d -match '4') $d
+  Check 'About shows "Last updated" date of this release' ($d -match '2026' -and $d -match '5') $d
   Check 'About lists release notes' ((Invoke-Js "document.querySelectorAll('#aboutNotes li').length") -ge 1)
   $bg = "getComputedStyle(document.body).backgroundColor"
   $day = Invoke-Js $bg
@@ -130,6 +129,7 @@ try {
   [void](Send-Cdp 'Page.reload'); Start-Sleep -Seconds 2
   Check 'Night still applied after reopening' ((Invoke-Js "document.documentElement.dataset.theme") -eq 'night')
   [void](Invoke-Js "localStorage.setItem('appearance','auto'), 1")
+  [void](Invoke-Js "localStorage.setItem('auto','on'), 1")
   [void](Send-Cdp 'Emulation.setEmulatedMedia' @{ features = @(@{ name = 'prefers-color-scheme'; value = 'light' }) })
 
   '--- 8. Offline (web server switched off)'

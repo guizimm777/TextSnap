@@ -1,6 +1,7 @@
-/* TextSnap: scanner and text screens. */
+/* TextSnap: scanner, text and choose-text screens. */
 import { toGray, findPage, warp, textLines, evenLight } from './vision.js';
-import { readText, warmUp } from './ocr.js';
+import { readText, recognize, warmUp } from './ocr.js';
+import { findScreen, readScreen, layoutBlocks } from './screen.js';
 import { assemble } from './text.js';
 import { createPicker, keepWords } from './pick.js';
 
@@ -34,7 +35,7 @@ function show(name) {
 
 /* ---------------- camera ---------------- */
 const video = $('video');
-let stream = null, track = null, starting = null, torchOn = false, torchOK = false, busy = false;
+let stream = null, starting = null, busy = false;
 
 function problem(kind) {
   const p = $('camProblem'), body = $('camProblemBody');
@@ -74,11 +75,10 @@ function startCamera() {
       return;
     }
     if (screen !== 'scanner' || document.hidden || busy) { s.getTracks().forEach(t => t.stop()); return; }
-    stream = s; track = s.getVideoTracks()[0]; torchOn = false;
+    stream = s;
     video.srcObject = s;
     try { await video.play(); } catch (e) {}
     if (!video.videoWidth) await new Promise(r => video.addEventListener('loadedmetadata', r, { once: true }));
-    checkTorch(); setTimeout(checkTorch, 800);
     startLoop();
   })();
   return starting.finally(() => { starting = null; });
@@ -86,40 +86,17 @@ function startCamera() {
 
 function stopCamera() {
   stopLoop();
-  if (track && torchOn) { try { track.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {} }
-  torchOn = false;
   if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = track = null;
+  stream = null;
   video.srcObject = null;
   outline(null);
-  paintTorch();
 }
-
-/* ---------------- flashlight ---------------- */
-function checkTorch() {
-  let caps = {};
-  try { caps = track && track.getCapabilities ? track.getCapabilities() : {}; } catch (e) {}
-  torchOK = !!caps.torch;
-  paintTorch();
-}
-function paintTorch() {
-  const b = $('torch');
-  b.setAttribute('aria-pressed', torchOn ? 'true' : 'false');
-  b.setAttribute('aria-disabled', torchOK ? 'false' : 'true');
-  $('torchLabel').textContent = !torchOK ? 'No flashlight' : torchOn ? 'Flashlight on' : 'Flashlight off';
-}
-$('torch').onclick = async () => {
-  if (!track || !torchOK) { notice('This phone or browser doesn’t let the app use the flashlight'); return; }
-  const want = !torchOn;
-  try { await track.applyConstraints({ advanced: [{ torch: want }] }); torchOn = want; }
-  catch (e) { torchOK = false; notice('The flashlight could not be switched on'); }
-  paintTorch();
-};
 
 /* ---------------- automatic page finding ---------------- */
 const A = document.createElement('canvas'), ag = A.getContext('2d', { willReadFrequently: true });
 const T = document.createElement('canvas'), tg = T.getContext('2d', { willReadFrequently: true });
-let loopT = null, last = null, prevQuad = null, steadySince = 0, textOK = null, textAt = 0, auto = true, said = '';
+let loopT = null, last = null, prevQuad = null, steadySince = 0, textOK = null, textAt = 0, said = '';
+let auto = store.get('auto', 'on') !== 'off';
 
 let noticeUntil = 0;
 function say(m) { if (performance.now() < noticeUntil) return; if (m !== said) { said = m; $('prompt').textContent = m; } }
@@ -151,36 +128,43 @@ function analyse() {
   if (!vw) return;
   const s = 480 / Math.max(vw, vh), w = Math.round(vw * s), h = Math.round(vh * s);
   size(A, w, h); ag.drawImage(video, 0, 0, w, h);
-  const r = findPage(toGray(ag.getImageData(0, 0, w, h).data, w, h), w, h);
-  const quad = r.quad ? r.quad.map(p => ({ x: p.x / s, y: p.y / s })) : null, now = performance.now();
-  last = { status: r.status, quad, at: now };
+  const gray = toGray(ag.getImageData(0, 0, w, h).data, w, h);
+  /* a cockpit display first; a printed page if there is none */
+  let kind = 'screen', r = findScreen(gray, w, h);
+  if (r.status === 'none') { const p = findPage(gray, w, h); if (p.status !== 'none') { kind = 'page'; r = p; } }
+  const quad = r.quad && r.status !== 'none' ? r.quad.map(p => ({ x: p.x / s, y: p.y / s })) : null, now = performance.now();
+  last = { status: r.status, quad, kind, at: now };
+  const what = kind === 'screen' ? 'screen' : 'page';
 
   if (r.status !== 'ok') {
     prevQuad = null; textOK = null; countdown(null);
     outline(quad, 'cut');
-    say(r.status === 'cut' ? 'Move back to fit the page' : r.status === 'small' ? 'Move closer to the page'
-      : auto ? 'Point the camera at a printed page' : 'Tap Scan now to capture what you see');
+    say(r.status === 'cut' ? 'Move back to fit the page' : r.status === 'small' ? `Move closer to the ${what}`
+      : auto ? 'Point the camera at the screen' : 'Tap Scan now to capture what you see');
     return;
   }
   /* steady = every corner has stayed close to where it was when the countdown began; slow drift counts as moving */
   const moved = prevQuad ? Math.max(...quad.map((p, i) => Math.hypot(p.x - prevQuad[i].x, p.y - prevQuad[i].y))) / Math.hypot(vw, vh) : 1;
   if (moved > 0.012) { prevQuad = quad; steadySince = now; textOK = null; countdown(null); outline(quad); say('Hold steady'); return; }
-  if (textOK === null || (!textOK && now - textAt > 700)) { textOK = hasText(quad); textAt = now; }
-  if (!textOK) { steadySince = now; countdown(null); outline(quad); say('No text found on this page'); return; }
+  if (textOK === null || (!textOK && now - textAt > 700)) { textOK = hasText(quad, kind); textAt = now; }
+  if (!textOK) { steadySince = now; countdown(null); outline(quad); say(`No text found on the ${what}`); return; }
   outline(quad, 'ready');
-  if (!auto) { countdown(null); say('Page found. Tap Scan now'); return; }
+  if (!auto) { countdown(null); say(`${kind === 'screen' ? 'Screen' : 'Page'} found. Tap Scan now`); return; }
   const p = (now - steadySince) / 1000;
   countdown(p); say('Hold steady');
-  if (p >= 1) capture(quad);
+  if (p >= 1) capture(quad, kind);
 }
 
-/** Is there lettering inside the page? Looks at a sharper copy of the frame, straightened. */
-function hasText(quad) {
+/** Is there lettering inside the screen or page? Looks at a sharper copy of the frame, straightened. */
+function hasText(quad, kind) {
   const vw = video.videoWidth, vh = video.videoHeight, s = Math.min(1, 1280 / Math.max(vw, vh));
   const w = Math.round(vw * s), h = Math.round(vh * s);
   size(T, w, h); tg.drawImage(video, 0, 0, w, h);
   const page = warp(tg.getImageData(0, 0, w, h).data, w, h, quad.map(p => ({ x: p.x * s, y: p.y * s })), 900);
-  return textLines(toGray(page.data, page.width, page.height), page.width, page.height).length >= 2;
+  const g = toGray(page.data, page.width, page.height);
+  /* screens have light lettering on dark glass: turn it round so it looks like print */
+  if (kind === 'screen') for (let i = 0; i < g.length; i++) g[i] = 255 - g[i];
+  return textLines(g, page.width, page.height).length >= 2;
 }
 
 /* ---------------- capture and read ---------------- */
@@ -199,7 +183,7 @@ function canvasOf(img) {
 }
 const free = c => { if (c) { c.width = 0; c.height = 0; } };
 
-async function capture(quad) {
+async function capture(quad, kind) {
   if (busy || !stream) return;
   busy = true; stopLoop();
   document.body.dataset.captures = ++captures;
@@ -215,21 +199,42 @@ async function capture(quad) {
   show('text');
   await nextFrame();
 
-  /* shrink the outline a little so the page's own edge and the desk behind it are left out */
-  if (quad) page = warp(fg.getImageData(0, 0, vw, vh).data, vw, vh, inset(quad, 0.012), 2200);
+  /* a screen's outline is widened a little: glare at its edge can pull the outline into the first letters */
+  if (quad && kind === 'screen') page = warp(fg.getImageData(0, 0, vw, vh).data, vw, vh, inset(quad, -0.03), 1600);
+  /* shrink a page's outline a little so its own edge and the desk behind it are left out */
+  else if (quad) page = warp(fg.getImageData(0, 0, vw, vh).data, vw, vh, inset(quad, 0.012), 2200);
   else {
     const s = Math.min(1, 2200 / Math.max(vw, vh)), c = document.createElement('canvas');
     c.width = Math.round(vw * s); c.height = Math.round(vh * s); c.getContext('2d').drawImage(frame, 0, 0, c.width, c.height);
     page = c.getContext('2d').getImageData(0, 0, c.width, c.height); free(c);
+    /* nothing was outlined: a mostly dark picture is a screen */
+    const g = toGray(page.data, page.width, page.height);
+    let sum = 0; for (let i = 0; i < g.length; i += 7) sum += g[i];
+    kind = sum / (g.length / 7) < 100 ? 'screen' : 'page';
   }
   free(frame);
   const view = canvasOf(page);
   $('shot').src = view.toDataURL('image/jpeg', 0.85); free(view);
 
-  const result = await readImage(page, id);
+  const result = await readKind(page, kind, id);
   if (id !== job) return;
   full = result;
   showResult(result.text, '');
+}
+
+/** Read a screen or a printed page (ImageData). Returns { text, blocks, kind }. */
+async function readKind(img, kind, id) {
+  if (kind !== 'screen') return { ...(await readImage(img, id)), kind: 'page' };
+  try {
+    const r = await readScreen(img, async (pic, params, label) => {
+      const c = canvasOf(pic);
+      try { return await recognize(c, 'eng', params, (p, l) => id === job && reading(p, l), label); } finally { free(c); }
+    });
+    return { text: r.text, blocks: r.blocks, kind };
+  } catch (e) {
+    console.error(e);
+    return { text: '', blocks: [], kind };
+  }
 }
 
 /** Read the text in a picture (ImageData). Progress is shown only while id is the current job. */
@@ -280,6 +285,9 @@ function showResult(text, part) {
   $('partText').textContent = part;
   $('partNote').hidden = !part || !full || !full.text.trim();
   $('out').value = text;
+  /* screens keep their columns: evenly spaced lettering, no wrapping */
+  const mono = !!full && full.kind === 'screen';
+  $('out').classList.toggle('mono', mono); $('out').wrap = mono ? 'off' : 'soft';
   countWords();
   if (none) $('tryAgain').focus();
 }
@@ -404,7 +412,8 @@ addEventListener('resize', () => { if (screen === 'pick') picker.resize(); });
 $('useMarks').onclick = async () => {
   if (!full || !picker.selected.size) return;
   if (edited() && !(await ask('replace'))) { show('text'); $('out').focus(); return; }
-  const text = assemble(keepWords(full.blocks, picker.selected)).trim();
+  const kept = keepWords(full.blocks, picker.selected);
+  const text = (full.kind === 'screen' ? layoutBlocks(kept) : assemble(kept)).trim();
   show('text');
   showResult(text, 'Showing only the words you highlighted.');
 };
@@ -430,7 +439,7 @@ $('readCrop').onclick = async () => {
   cg.drawImage(src, x0, y0, w, h, 0, 0, c.width, c.height);
   const area = cg.getImageData(0, 0, c.width, c.height);
   free(src); free(c);
-  const result = await readImage(area, id);
+  const result = await readKind(area, full ? full.kind : 'page', id);
   if (id !== job) return;
   if (whole) full = { ...result, blocks: up === 1 ? result.blocks : (full ? full.blocks : []) };
   showResult(result.text, whole ? '' : 'Showing only the cropped area.');
@@ -448,13 +457,7 @@ $('shutter').onclick = () => {
   if (busy) return;
   if (!stream) { startCamera(); return; }
   const fresh = last && performance.now() - last.at < 500 && last.status === 'ok' ? last.quad : null;
-  capture(fresh);
-};
-$('auto').onclick = () => {
-  auto = !auto;
-  $('auto').setAttribute('aria-pressed', auto ? 'true' : 'false');
-  $('autoLabel').textContent = auto ? 'Auto scan on' : 'Auto scan off';
-  steadySince = performance.now();
+  capture(fresh, fresh ? last.kind : null);
 };
 $('camRetry').onclick = () => startCamera();
 
@@ -492,6 +495,7 @@ $('openSettings').onclick = () => {
   const a = store.get('appearance', 'auto');
   document.querySelectorAll('input[name="appearance"]').forEach(r => { r.checked = r.value === a; });
   $('lang').value = store.get('lang', 'eng');
+  $('autoScan').checked = auto;
   offlineStatus();
   countdown(null);
   $('settings').showModal();
@@ -499,6 +503,7 @@ $('openSettings').onclick = () => {
 document.querySelectorAll('input[name="appearance"]').forEach(r => r.addEventListener('change', () => {
   store.set('appearance', r.value); applyAppearance(r.value);
 }));
+$('autoScan').addEventListener('change', () => { auto = $('autoScan').checked; store.set('auto', auto ? 'on' : 'off'); });
 $('lang').addEventListener('change', () => { store.set('lang', $('lang').value); warmUp($('lang').value); });
 $('settings').addEventListener('close', () => { steadySince = performance.now(); $('openSettings').focus(); });
 
@@ -507,7 +512,6 @@ window.textsnapDebug = () => ({ last, steadySince });
 
 /* ---------------- start ---------------- */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-paintTorch();
 loadRelease();
 startCamera();
 warmUp(store.get('lang', 'eng'));

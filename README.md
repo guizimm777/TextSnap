@@ -1,6 +1,8 @@
 # TextSnap
 
-Point your phone at a printed page. TextSnap finds the page, waits until all four corners are in view and the phone is steady, scans it once, straightens it and reads the text. Fix any mistakes, then tap **Copy text** or **Share**. To keep only part of the page, tap **Choose text on the picture** and swipe your finger over the words you want, or crop the picture.
+Point your phone at the Boeing 777 cockpit display (datalink messages: ATIS, departure clearance, loadsheet…). TextSnap finds the screen, waits until the phone is steady, scans it once and keeps only the message: the header (time, title, status) and the text, without the ATC / Flight Information / Company / Review / Manager / New Messages buttons or Print / Return / Exit. Lines and columns stay as on the screen. Then tap **Copy text** or **Share**.
+
+Printed pages work too: the scanner looks for a page when there's no screen in view.
 
 - Works offline after the first visit. Pictures and text never leave the device. There's no account and no tracking.
 - It's a web app: it runs in Safari on iPhone and iPad, and in Chrome on Android. Add it to the Home Screen to use it like an app.
@@ -23,21 +25,23 @@ On Android, open the link in Chrome, then use the menu and **Add to Home screen*
 
 | Screen | What you can do |
 |---|---|
-| **Scanner** (opens first) | Hold the phone over a page. The outline turns green and a bar fills while you hold steady; after about a second it scans by itself. **Scan now** captures straight away, for receipts, books or part of a page; if a whole page is outlined, only the page is kept. **Auto scan on/off** switches automatic capture. **Flashlight** switches the light, where the phone and browser allow it. **Settings** has the appearance, text language and About. |
-| **Text** | The text appears in an editable box. **Copy text** copies what's in the box, including your edits, and shows "Copied". **Share** opens the phone's share sheet (Messages, Mail, Notes, WhatsApp…) with the text; it's hidden in browsers that can't share. **Choose text on the picture** opens the screen below. After choosing, a note says only part of the page is shown, with **Show all text** to go back. **Reset / New scan** clears everything and reopens the camera; if you changed the text and haven't copied or shared it, it asks first. If no text was found, it says why and offers **Try again** and **Crop the picture and read it again**. |
+| **Scanner** (opens first) | Hold the phone so the screen fills most of the view. The outline turns green and a bar fills while you hold steady; after about a second it scans by itself. **Scan now** captures straight away; if a screen or page is outlined, only that is kept. **Settings** has automatic scanning on/off, the appearance, the language of printed pages, and About. |
+| **Text** | The text appears in an editable box (text from a screen in evenly spaced letters, so columns line up). **Copy text** copies what's in the box, including your edits, and shows "Copied". **Share** opens the phone's share sheet (Messages, Mail, Notes, WhatsApp…) with the text; it's hidden in browsers that can't share. **Choose text on the picture** opens the screen below. After choosing, a note says only part of the page is shown, with **Show all text** to go back. **New scan** clears everything and reopens the camera; if you changed the text and haven't copied or shared it, it asks first. If no text was found, it says why and offers **Try again** and **Crop the picture and read it again**. |
 | **Choose text** | The scanned picture, with two tools. **Highlight**: swipe a finger over the words you want, like a highlighter pen; the highlight snaps to the printed lines, only the words you pass over are kept, and tapping a highlighted word removes it. **Undo**, **Clear**, then **Use N words**. **Crop**: drag the corners (or the box, or draw a new one) around the text you want, then **Read this area**: that part is read again, enlarged, which helps with small print. Pinch with two fingers to zoom and move around. If you edited the text and haven't copied it, it asks before replacing it. |
 
-Prompts on the camera: *Point the camera at a printed page*, *Move back to fit the page*, *Move closer to the page*, *Hold steady*, *No text found on this page*.
+Prompts on the camera: *Point the camera at the screen*, *Move closer to the screen*, *Hold steady*, *No text found on the screen*; for paper, *Move back to fit the page*, *Move closer to the page*, *No text found on the page*.
 
 ## How it works
 
 | Part | File | What it does |
 |---|---|---|
+| Screen finding | `js/screen.js` | Ten times a second, a small copy of the camera frame is searched for the largest dark area (the screen glass; its lettering leaves holes that are ignored), and its four corners are found. A screen running off the edge of the frame still counts. If there's no screen, the page finder below is used. |
+| Reading a screen | `js/screen.js`, `js/ocr.js` | The screen is cut out a little wider than its outline and straightened. Large light patches (the panel, the lit buttons) are blanked out, the light-on-dark lettering is turned into dark-on-white and evened out. The lines on these displays sit very close, so each line of lettering is found and the lines are copied apart with white space between them. Tesseract reads the result twice, in two layout modes, with only the characters these displays use allowed; for each line the surer, fuller reading is kept, and a known word from one reading replaces a misread one from the other. Only what lies between the header line (it starts with the time, like 2243z) and the Print/Return row is kept; words on light backgrounds and lone specks are dropped. Look-alike letters are put right in aviation words (RHY→RWY, ONH→QNH, SEWT→SENT, S81→581); codes such as OTHH, D129 or BUNDU3E are left alone. Gaps between words follow the screen's evenly spaced lettering, at most 6 spaces. |
 | Page finding | `js/vision.js` | Ten times a second, a small copy of the camera frame is searched for the largest bright four-sided area that stands out from the background. A straight line is fitted to each edge to find the corners precisely. A page touching the frame edge counts as "not fully in view". |
 | Text check | `js/vision.js` | Before counting down, the page is straightened from a sharper frame and checked for rows of letter-like marks. |
 | Steadiness | `js/app.js` | The one-second countdown restarts whenever a corner moves more than 1.2% of the frame diagonal from where it was when the countdown began. It also restarts if the page leaves the frame. |
-| Capture | `js/app.js` | One full-resolution frame. The page is cut out and its perspective corrected (`warp`), with a thin margin trimmed. The camera then stops, which also turns the flashlight off. |
-| Reading | `js/ocr.js`, `js/text.js` | Lighting is evened out, then Tesseract (tesseract.js 5.1.1, running in the browser) reads the page. If it's unsure, it tries again on the plain picture and keeps the surer result. Lines that were wrapped are joined, short lines (lists, receipts) stay separate, paragraphs are separated by a blank line, and isolated specks are dropped. |
+| Capture | `js/app.js` | One full-resolution frame. The screen or page is cut out and its perspective corrected (`warp`). The camera then stops. |
+| Reading a page | `js/ocr.js`, `js/text.js` | Lighting is evened out, then Tesseract (tesseract.js 5.1.1, running in the browser) reads the page. If it's unsure, it tries again on the plain picture and keeps the surer result. Lines that were wrapped are joined, short lines (lists, receipts) stay separate, paragraphs are separated by a blank line, and isolated specks are dropped. |
 | Choosing text | `js/pick.js` | The words' positions from the text reader are grouped into printed lines. Each point of a finger's swipe snaps to the nearest line within reach and marks the word under it, so a slightly crooked swipe still marks one line. The kept words go through the same text assembly as the whole page. Crop cuts the area from the full-size straightened page, enlarges small areas up to 3×, and reads it again. |
 | Offline | `sw.js` | A service worker stores every file of the release, including the text reader and its English and Portuguese language data, in `vendor/`. |
 | Release info | `release.json` | Version, release date and notes shown in **About**. They come from the installed files, so the date is the release date, not today's date. |
@@ -57,7 +61,7 @@ Requires Windows PowerShell 5.1 and Microsoft Edge. There's no build step.
 # serve the folder at http://localhost:8840/ (localhost may use the camera)
 powershell -ExecutionPolicy Bypass -File test\serve.ps1
 
-# unit tests: page finding, straightening, text detection, text assembly, highlighting and crop, release metadata
+# unit tests: screen finding and message reading, page finding, straightening, text detection, text assembly, highlighting and crop, release metadata
 powershell -ExecutionPolicy Bypass -File test\run-unit.ps1
 
 # acceptance test in headless Edge with a fake camera (makes a ~90 MB test video in %TEMP% the first time)
@@ -94,8 +98,7 @@ Tested on 4 December 2026, in headless Microsoft Edge on Windows, with a fake ca
 | Pinch to zoom on the picture | Yes, with simulated two-finger touches (v1.1.0) | Real pinching in Safari and Chrome |
 | Reset / New scan, unsaved-edit question | Yes | |
 | No readable text → Try again | Built, not tested end to end | Yes |
-| Flashlight | Only the "no flashlight" case | Yes. Safari on iPhone may not let websites use the light; then the button says "No flashlight" |
-| Flashlight off when leaving or backgrounding | Built (the camera stops) | Yes |
+| 777 screen: found, auto scan, message only, columns (v2.0.0, 5 Dec 2026) | Yes: four real photos (two ATIS, departure clearance, loadsheet) played as the camera; all four read without a single wrong character | Live camera in the cockpit: glare, angles, other message pages. The four test photos are the ones the reading was tuned on, so new pages may still show mistakes |
 | Day / Night / Match phone, remembered, follows the phone | Yes | |
 | About: version, Last updated, notes | Yes, also offline | |
 | Offline (airplane mode) | Yes, with the web server switched off | Yes: iOS storage rules for Home Screen apps |
@@ -104,6 +107,9 @@ Tested on 4 December 2026, in headless Microsoft Edge on Windows, with a fake ca
 
 ## Known limits
 
+- Screen reading is tuned on four photos of the 777 datalink pages. Strong glare, a very steep angle, or the screen filling only a small part of the view will cause mistakes.
+- Only capitals, digits and `. , / - : + ( ) %` are read on screens; other symbols on a screen won't appear.
+- If the reader gets a digit of the header time wrong (2432 for 2243z), it can't be rebuilt.
 - Page finding expects a light page on a darker background. On a white table, use **Scan now**.
 - The text reader is weaker than Apple's or Google's built-in ones, especially on small, blurry or glossy print and on handwriting (which it can't read).
 - The first scan after opening the app takes a few seconds longer while the reader starts.
