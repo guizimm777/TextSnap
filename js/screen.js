@@ -229,13 +229,15 @@ export function layoutScreen(rows) {
   const widths = rows.flat().map(w => (w.bbox.x1 - w.bbox.x0) / Math.max(1, w.text.trim().length)).sort((a, b) => a - b);
   const cw = widths.length ? widths[widths.length >> 1] : 10;
   const left = Math.min(...rows.map(r => r[0].bbox.x0));
-  return rows.map(words => {
+  return rows.map((words, r) => {
     let s = '', end = null;
+    /* the header (time, title, status) is spread across the whole screen: closer together, it fits a phone */
+    const cap = r === 0 && /^\d{4}/.test(words[0].text.trim()) ? 3 : 6;
     const indent = Math.round((words[0].bbox.x0 - left) / cw);
     if (indent >= 6) s = ' '.repeat(indent);
     for (const [i, w] of words.entries()) {
       /* wide gaps (header, right-hand columns) are narrowed so lines fit a phone; columns still stand apart */
-      if (end !== null) s += ' '.repeat(Math.min(6, Math.max(1, Math.round((w.bbox.x0 - end) / cw))));
+      if (end !== null) s += ' '.repeat(Math.min(cap, Math.max(1, Math.round((w.bbox.x0 - end) / cw))));
       const t = w.text.trim();
       s += i === 0 && TIME.test(t) ? t.slice(0, 4) + 'Z' : fixWord(t);
       end = w.bbox.x1;
@@ -278,8 +280,16 @@ export function spreadLines(rgba, w, h) {
     return out;
   });
   const med = () => { const s = bands.map(b => b.y1 - b.y0).filter(v => v >= 6).sort((a, b) => a - b); return s.length ? s[s.length >> 1] : 20; };
+  /* the height of a line of text for telling two touching lines apart: the median weighted by ink, so slivers of the
+     buttons and specks do not make every line look two lines tall */
+  const lineHeight = () => {
+    const s = bands.map(b => { let n = 0; for (let y = b.y0; y < b.y1; y++) n += ink[y]; return { h: b.y1 - b.y0, n }; }).filter(b => b.h >= 6).sort((a, b) => a.h - b.h);
+    const total = s.reduce((t, b) => t + b.n, 0);
+    let acc = 0; for (const b of s) { acc += b.n; if (acc * 2 >= total) return b.h; }
+    return 20;
+  };
   /* a band two lines tall (they touch where the picture is slightly tilted) is cut at its thinnest row */
-  let m = med();
+  let m = lineHeight();
   for (let pass = 0; pass < 3; pass++) {
     const out = [];
     for (const b of bands) {
@@ -288,8 +298,9 @@ export function spreadLines(rgba, w, h) {
       for (let y = b.y0 + Math.round(m * 0.6); y < b.y1 - Math.round(m * 0.6); y++) if (ink[y] < least) { least = ink[y]; cut = y; }
       if (cut < 0) out.push(b); else out.push({ y0: b.y0, y1: cut }, { y0: cut, y1: b.y1 });
     }
-    bands = out; m = med();
+    bands = out; m = lineHeight();
   }
+  m = med();
   /* specks and the dots under a line belong to the nearest band */
   bands = bands.filter(b => b.y1 - b.y0 >= Math.max(3, m * 0.3));
   const pad = Math.max(2, Math.round(m * 0.15)), gap = Math.round(m * 0.8);

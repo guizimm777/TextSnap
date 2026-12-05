@@ -111,7 +111,7 @@ try {
   Check 'Settings shows automatic scanning on' (Invoke-Js "document.getElementById('autoScan').checked")
   Invoke-Tap '#autoScan'
   Check 'Match phone is the default' (Invoke-Js "document.querySelector('input[value=auto]').checked")
-  Check 'About shows version from release metadata' ((Invoke-Js "document.getElementById('aboutVersion').textContent") -eq '2.1.0')
+  Check 'About shows version from release metadata' ((Invoke-Js "document.getElementById('aboutVersion').textContent") -eq '2.2.0')
   $d = Invoke-Js "document.getElementById('aboutDate').textContent"
   Check 'About shows "Last updated" date of this release' ($d -match '2026' -and $d -match '5') $d
   Check 'About lists release notes' ((Invoke-Js "document.querySelectorAll('#aboutNotes li').length") -ge 1)
