@@ -1,10 +1,13 @@
 {
-  "version": "1.1.0",
+  "version": "2.0.0",
   "released": "2026-12-05",
   "notes": [
-    "New Share button: send the text straight to Messages, Mail, Notes or another app.",
-    "New Choose text on the picture: swipe your finger over the words you want, like a highlighter, and only those are kept. Tap a highlighted word to remove it; pinch to zoom.",
-    "Or crop: drag a box around part of the page and TextSnap reads just that part again, enlarged, which helps with small print.",
-    "Show all text brings back everything that was read on the page."
+    "Made for the Boeing 777 cockpit display: point the phone at the screen and it finds the screen, waits until you hold steady, and scans by itself.",
+    "Only the message is kept: the header (time, title, status) and the text. The ATC, Flight Information, Company, Review, Manager and New Messages buttons and Print, Return and Exit are left out.",
+    "Much better reading of light text on a dark screen. Closely spaced lines are no longer run together, and every screen is read twice, keeping the surer reading of each line.",
+    "Aviation words the reader confuses are put right, such as RWY, QNH, NOSIG, CLSD and LIZFW.",
+    "Lines and columns stay as on the screen, so loadsheets keep their layout.",
+    "Simpler scanner: one Scan now button. Auto scan is in Settings. The flashlight button is gone (it only causes glare on screens).",
+    "Printed pages still work as before."
   ]
 }

@@ -6,6 +6,7 @@
 import { toGray, findPage, homography, project, warp, textLines, orderCorners, evenLight } from '../js/vision.js';
 import { assemble } from '../js/text.js';
 import { wordLines, hitWords, keepWords, cropHandle, dragCrop } from '../js/pick.js';
+import { findScreen, fixWord, nearly, messageLines, layoutScreen, spreadLines, wordsByBand, backgroundOf } from '../js/screen.js';
 
 const results = [];
 const log = (ok, name, info = '') => {
@@ -148,6 +149,74 @@ await test('crop box stays inside the picture and never gets too small', () => {
   eq(JSON.stringify(dragCrop(r, 'move', 500, -500, 400, 500, 40)), JSON.stringify({ x0: 200, y0: 0, x1: 400, y1: 300 }), 'move');
   eq(JSON.stringify(dragCrop(r, 'nw', 1000, 1000, 400, 500, 40)), JSON.stringify({ x0: 260, y0: 360, x1: 300, y1: 400 }), 'shrink');
   eq(JSON.stringify(dragCrop(r, 'e', 900, 0, 400, 500, 40)), JSON.stringify({ x0: 100, y0: 100, x1: 400, y1: 400 }), 'grow');
+});
+
+/* a cockpit display: tan panel, dark glass (slightly turned), lit buttons along the top, white lettering */
+function cockpit(w, h, q, { text = true } = {}) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = '#9a8f6c'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#16182a'; g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); g.fill();
+  const m = homography(q, 300, 300);
+  const box = (u0, v0, u1, v1, col) => { const a = project(m, u0, v0), b = project(m, u1, v0), c2 = project(m, u1, v1), d = project(m, u0, v1); g.fillStyle = col; g.beginPath(); [a, b, c2, d].forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.fill(); };
+  for (let k = 0; k < 3; k++) box(8 + k * 96, 8, 96 + k * 96, 36, '#a9a6d0');
+  if (text) for (let r = 0; r < 8; r++) for (let k = 0; k < 6 + (r % 3); k++) box(14 + k * 26, 60 + r * 22, 32 + k * 26, 72 + r * 22, '#f2f2f2');
+  return c;
+}
+const screenOf = c => { const g = c.getContext('2d'); return findScreen(toGray(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height), c.width, c.height); };
+await test('a cockpit display is found, with its corners', () => {
+  const q = [P(70, 90), P(330, 70), P(345, 400), P(80, 420)], r = screenOf(cockpit(400, 480, q));
+  eq(r.status, 'ok', 'status');
+  const err = Math.max(...r.quad.map((p, i) => Math.hypot(p.x - q[i].x, p.y - q[i].y)));
+  if (err > 6) throw new Error('corner error ' + err.toFixed(1) + 'px');
+  return 'largest corner error ' + err.toFixed(1) + 'px';
+});
+await test('a display running off the edge of the picture still counts', () => {
+  eq(screenOf(cockpit(400, 480, [P(70, 90), P(460, 70), P(470, 400), P(80, 420)])).status, 'ok', 'status');
+});
+await test('a far-away display asks to move closer ("small")', () => {
+  eq(screenOf(cockpit(400, 480, [P(170, 190), P(250, 190), P(250, 270), P(170, 270)])).status, 'small', 'status');
+});
+await test('a page on a desk is not taken for a screen', () => {
+  eq(screenOf(scene(360, 480, [P(60, 60), P(300, 70), P(290, 420), P(50, 410)])).status, 'none', 'page');
+});
+await test('look-alike letters are put right in aviation words, codes and numbers are left alone', () => {
+  const cases = { RHY: 'RWY', ONH: 'QNH', 'NDSIG.': 'NOSIG.', '(LSD.': 'CLSD.', 'WEIGHT/IMDEX': 'WEIGHT/INDEX', SQUAKK: 'SQUAWK', S81: '581', SQUAKWK: 'SQUAWK', TRANSFRRED: 'TRANSFERRED', 'PAX/38/298': 'PAX/38/298', LIZFR: 'LIZFR', LITOA: 'LITOW', PCY: 'PCT', SEWT: 'SENT', '1O16.': '1016.',
+    D129: 'D129', A21: 'A21', OTHH: 'OTHH', YPPH: 'YPPH', BUNDU3E: 'BUNDU3E', QTR63B: 'QTR63B', '777-300ER': '777-300ER', '120.225': '120.225' };
+  for (const [k, v] of Object.entries(cases)) eq(fixWord(k), v, k);
+});
+const SW = (text, x0, y0, conf = 95, h = 20) => ({ text, confidence: conf, bbox: { x0, x1: x0 + text.length * 12, y0, y1: y0 + h } });
+await test('only the message is kept: buttons, Print/Return and specks are left out', () => {
+  const lines = [
+    [SW('ATC', 40, 10), SW('COMPANY', 300, 10)],
+    [SW('2243Z', 10, 50), SW('ATIS', 200, 50), SW('DISPLAYED', 360, 50)],
+    [SW('QNH', 10, 80), SW('1016.', 58, 80), SW('J', 400, 80, 30)],
+    [SW('NOSIG.', 10, 110)],
+    [SW('PRINT', 200, 200), SW('RETURN', 380, 200)],
+  ];
+  const lit = w => w.bbox.y0 < 40 ? 170 : 30;
+  eq(layoutScreen(messageLines([lines], lit)), '2243Z' + ' '.repeat(6) + 'ATIS' + ' '.repeat(6) + 'DISPLAYED\nQNH 1016.\nNOSIG.', 'text');
+});
+await test('Print, Return and Exit are recognised even when misread', () => {
+  for (const [a, b] of [['DRINT', 'PRINT'], ['RETRN', 'RETURN'], ['EIT', 'EXIT'], ['EXITS', 'EXIT']]) if (!nearly(a, b)) throw new Error(a);
+  for (const [a, b] of [['PAINTS', 'PRINT'], ['EX', 'EXIT'], ['RETAIN', 'RETURN']]) if (nearly(a, b)) throw new Error(a);
+});
+await test('the surer reading of each line wins; a known word fills in for a misread one', () => {
+  const a = [[SW('2301Z', 10, 10)], [SW('SQUAWK', 10, 40), SW('3254', 94, 40)], [SW('LIZFR', 10, 70, 60), SW('501.7', 94, 70)]];
+  const b = [[SW('2301Z', 10, 10)], [SW('SQUAWK', 10, 40, 40)], [SW('LIZFW', 10, 70, 50)]];
+  eq(layoutScreen(messageLines([a, b])), '2301Z\nSQUAWK 3254\nLIZFW  501.7', 'text');
+});
+await test('lines that touch are pulled apart, and positions map back', () => {
+  const w = 300, h = 60, d = new Uint8ClampedArray(w * h * 4).fill(255);
+  /* two rows of letters 20px tall with only a 1px gap that holds a few dark pixels */
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, row1 = y >= 8 && y < 28, row2 = y >= 29 && y < 49, gapInk = y === 28 && x % 50 === 0;
+    if (((row1 || row2) && x % 12 < 6) || gapInk) d[i] = d[i + 1] = d[i + 2] = 0;
+  }
+  const sp = spreadLines(d, w, h);
+  eq(sp.bands.length, 2, 'bands');
+  if (sp.bands[1].at - (sp.bands[0].at + sp.bands[0].y1 - sp.bands[0].y0) < 10) throw new Error('no space between the lines');
+  const rows = wordsByBand([{ words: [{ text: 'TWO', confidence: 90, bbox: { x0: 0, x1: 30, y0: sp.bands[1].at + 2, y1: sp.bands[1].at + 18 } }] }], sp.bands);
+  eq(rows.length, 2, 'band of the word'); eq(rows[1][0].bbox.y0, sp.bands[1].y0 + 2, 'y back in the source');
 });
 
 await test('release.json and the offline worker carry the same version', async () => {

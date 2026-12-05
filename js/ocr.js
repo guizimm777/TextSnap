@@ -28,19 +28,31 @@ async function getWorker(lang) {
 /** Load the reader ahead of time so the first scan is quicker. */
 export function warmUp(lang) { return getWorker(lang).catch(() => {}); }
 
+/* settings for printed pages, as the reader has them by default: one block of text, any character */
+const PAGE = { tessedit_pageseg_mode: '6', tessedit_char_whitelist: '', preserve_interword_spaces: '0' };
+
+/**
+ * Run the reader on a canvas with the given settings. Returns the reader's blocks (paragraphs, lines, words, positions).
+ * progress(fraction, label) is called while it works.
+ */
+export async function recognize(canvas, lang, params, progress, label = 'Reading text') {
+  onProgress = m => {
+    const reading = /recogniz/.test(m.status);
+    progress && progress(reading ? m.progress || 0 : 0, reading ? label : 'Getting ready');
+  };
+  try {
+    const w = await getWorker(lang);
+    await w.setParameters({ ...PAGE, ...params });
+    const { data } = await w.recognize(canvas, {}, { blocks: true, text: true });
+    return data.blocks || [];
+  } finally { onProgress = null; }
+}
+
 /**
  * Read the text in a canvas. progress(fraction, label) is called while it works.
  * Returns { text, confidence, blocks }: blocks keep each word's position, for highlighting.
  */
 export async function readText(canvas, lang, progress) {
-  onProgress = m => {
-    const label = /recogniz/.test(m.status) ? 'Reading text' : 'Getting ready';
-    progress && progress(/recogniz/.test(m.status) ? m.progress || 0 : 0, label);
-  };
-  try {
-    const w = await getWorker(lang);
-    const { data } = await w.recognize(canvas, {}, { blocks: true, text: true });
-    const blocks = data.blocks || [];
-    return { text: assemble(blocks).trim(), confidence: confidence(blocks), blocks };
-  } finally { onProgress = null; }
+  const blocks = await recognize(canvas, lang, {}, progress);
+  return { text: assemble(blocks).trim(), confidence: confidence(blocks), blocks };
 }
