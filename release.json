@@ -1,11 +1,10 @@
 {
-  "version": "1.0.0",
-  "released": "2026-12-04",
+  "version": "1.1.0",
+  "released": "2026-12-05",
   "notes": [
-    "First release of TextSnap.",
-    "Auto scan finds the page, waits until all four corners are in view and the phone is steady, then scans once.",
-    "The page is cropped and straightened before its text is read, so the background is left out.",
-    "Edit the text, then tap Copy text to paste it into another app.",
-    "Works offline once opened online; pictures and text never leave your device."
+    "New Share button: send the text straight to Messages, Mail, Notes or another app.",
+    "New Choose text on the picture: swipe your finger over the words you want, like a highlighter, and only those are kept. Tap a highlighted word to remove it; pinch to zoom.",
+    "Or crop: drag a box around part of the page and TextSnap reads just that part again, enlarged, which helps with small print.",
+    "Show all text brings back everything that was read on the page."
   ]
 }

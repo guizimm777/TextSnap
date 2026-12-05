@@ -1,6 +1,6 @@
 # TextSnap
 
-Point your phone at a printed page. TextSnap finds the page, waits until all four corners are in view and the phone is steady, scans it once, straightens it and reads the text. Fix any mistakes, tap **Copy text**, and paste it into another app.
+Point your phone at a printed page. TextSnap finds the page, waits until all four corners are in view and the phone is steady, scans it once, straightens it and reads the text. Fix any mistakes, then tap **Copy text** or **Share**. To keep only part of the page, tap **Choose text on the picture** and swipe your finger over the words you want, or crop the picture.
 
 - Works offline after the first visit. Pictures and text never leave the device. There's no account and no tracking.
 - It's a web app: it runs in Safari on iPhone and iPad, and in Chrome on Android. Add it to the Home Screen to use it like an app.
@@ -24,7 +24,8 @@ On Android, open the link in Chrome, then use the menu and **Add to Home screen*
 | Screen | What you can do |
 |---|---|
 | **Scanner** (opens first) | Hold the phone over a page. The outline turns green and a bar fills while you hold steady; after about a second it scans by itself. **Scan now** captures straight away, for receipts, books or part of a page; if a whole page is outlined, only the page is kept. **Auto scan on/off** switches automatic capture. **Flashlight** switches the light, where the phone and browser allow it. **Settings** has the appearance, text language and About. |
-| **Text** | The text appears in an editable box. **Copy text** copies what's in the box, including your edits, and shows "Copied". **Reset / New scan** clears everything and reopens the camera; if you changed the text and haven't copied it, it asks first. If no text was found, it says why and offers **Try again**. |
+| **Text** | The text appears in an editable box. **Copy text** copies what's in the box, including your edits, and shows "Copied". **Share** opens the phone's share sheet (Messages, Mail, Notes, WhatsApp…) with the text; it's hidden in browsers that can't share. **Choose text on the picture** opens the screen below. After choosing, a note says only part of the page is shown, with **Show all text** to go back. **Reset / New scan** clears everything and reopens the camera; if you changed the text and haven't copied or shared it, it asks first. If no text was found, it says why and offers **Try again** and **Crop the picture and read it again**. |
+| **Choose text** | The scanned picture, with two tools. **Highlight**: swipe a finger over the words you want, like a highlighter pen; the highlight snaps to the printed lines, only the words you pass over are kept, and tapping a highlighted word removes it. **Undo**, **Clear**, then **Use N words**. **Crop**: drag the corners (or the box, or draw a new one) around the text you want, then **Read this area**: that part is read again, enlarged, which helps with small print. Pinch with two fingers to zoom and move around. If you edited the text and haven't copied it, it asks before replacing it. |
 
 Prompts on the camera: *Point the camera at a printed page*, *Move back to fit the page*, *Move closer to the page*, *Hold steady*, *No text found on this page*.
 
@@ -37,6 +38,7 @@ Prompts on the camera: *Point the camera at a printed page*, *Move back to fit t
 | Steadiness | `js/app.js` | The one-second countdown restarts whenever a corner moves more than 1.2% of the frame diagonal from where it was when the countdown began. It also restarts if the page leaves the frame. |
 | Capture | `js/app.js` | One full-resolution frame. The page is cut out and its perspective corrected (`warp`), with a thin margin trimmed. The camera then stops, which also turns the flashlight off. |
 | Reading | `js/ocr.js`, `js/text.js` | Lighting is evened out, then Tesseract (tesseract.js 5.1.1, running in the browser) reads the page. If it's unsure, it tries again on the plain picture and keeps the surer result. Lines that were wrapped are joined, short lines (lists, receipts) stay separate, paragraphs are separated by a blank line, and isolated specks are dropped. |
+| Choosing text | `js/pick.js` | The words' positions from the text reader are grouped into printed lines. Each point of a finger's swipe snaps to the nearest line within reach and marks the word under it, so a slightly crooked swipe still marks one line. The kept words go through the same text assembly as the whole page. Crop cuts the area from the full-size straightened page, enlarges small areas up to 3×, and reads it again. |
 | Offline | `sw.js` | A service worker stores every file of the release, including the text reader and its English and Portuguese language data, in `vendor/`. |
 | Release info | `release.json` | Version, release date and notes shown in **About**. They come from the installed files, so the date is the release date, not today's date. |
 
@@ -55,7 +57,7 @@ Requires Windows PowerShell 5.1 and Microsoft Edge. There's no build step.
 # serve the folder at http://localhost:8840/ (localhost may use the camera)
 powershell -ExecutionPolicy Bypass -File test\serve.ps1
 
-# unit tests: page finding, straightening, text detection, text assembly, release metadata
+# unit tests: page finding, straightening, text detection, text assembly, highlighting and crop, release metadata
 powershell -ExecutionPolicy Bypass -File test\run-unit.ps1
 
 # acceptance test in headless Edge with a fake camera (makes a ~90 MB test video in %TEMP% the first time)
@@ -86,6 +88,10 @@ Tested on 4 December 2026, in headless Microsoft Edge on Windows, with a fake ca
 | Crop and perspective correction | Yes (corners within about 1 px) | Curled pages, books, pages on a white table |
 | Text reading, paragraphs, reading order | Yes (45 of 45 words, no junk, on a clean printed page) | Real photos: small print, glare, columns, receipts |
 | Edit, Copy text, "Copied" | Yes (clipboard checked) | Pasting into Notes |
+| Share | Yes, in emulated Chromium with the share sheet simulated (v1.1.0, 5 Dec 2026) | The real share sheet on iPhone and Android |
+| Choose text: highlight, tap to remove, Undo, Use N words | Yes, with a mouse on an emulated iPhone screen (v1.1.0) | Real fingers on small print |
+| Choose text: crop and read the area again, Show all text | Yes (v1.1.0) | |
+| Pinch to zoom on the picture | Yes, with simulated two-finger touches (v1.1.0) | Real pinching in Safari and Chrome |
 | Reset / New scan, unsaved-edit question | Yes | |
 | No readable text → Try again | Built, not tested end to end | Yes |
 | Flashlight | Only the "no flashlight" case | Yes. Safari on iPhone may not let websites use the light; then the button says "No flashlight" |

@@ -30,7 +30,7 @@ export function warmUp(lang) { return getWorker(lang).catch(() => {}); }
 
 /**
  * Read the text in a canvas. progress(fraction, label) is called while it works.
- * Returns { text, confidence }.
+ * Returns { text, confidence, blocks }: blocks keep each word's position, for highlighting.
  */
 export async function readText(canvas, lang, progress) {
   onProgress = m => {
@@ -41,6 +41,6 @@ export async function readText(canvas, lang, progress) {
     const w = await getWorker(lang);
     const { data } = await w.recognize(canvas, {}, { blocks: true, text: true });
     const blocks = data.blocks || [];
-    return { text: assemble(blocks).trim(), confidence: confidence(blocks) };
+    return { text: assemble(blocks).trim(), confidence: confidence(blocks), blocks };
   } finally { onProgress = null; }
 }

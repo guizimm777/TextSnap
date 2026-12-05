@@ -1,10 +1,10 @@
 /* Offline support: keeps every file of this release on the device.
    VERSION must match "version" in release.json (the tests check this). */
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const CACHE = 'textsnap-' + VERSION;
 const FILES = [
   './', 'index.html', 'styles.css', 'release.json', 'manifest.webmanifest',
-  'js/app.js', 'js/vision.js', 'js/text.js', 'js/ocr.js',
+  'js/app.js', 'js/vision.js', 'js/text.js', 'js/ocr.js', 'js/pick.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'vendor/tesseract/tesseract.min.js', 'vendor/tesseract/worker.min.js',
   'vendor/core/tesseract-core-simd-lstm.wasm.js', 'vendor/core/tesseract-core-lstm.wasm.js',

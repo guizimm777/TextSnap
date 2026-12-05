@@ -82,6 +82,15 @@
       <p>The scan did not contain text the app could read. This happens when the page is blurry, too dark, very small in the picture, or handwritten.</p>
       <p>Try again with the page flat, well lit and filling most of the screen.</p>
       <button id="tryAgain" class="primary big" type="button">Try again</button>
+      <button id="pickNoText" class="big" type="button">Crop the picture and read it again</button>
+    </div>
+
+    <div id="textTools" class="text-tools">
+      <button id="pick" class="pill" type="button" disabled>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15.2 3.6 5.2 5.2-9.9 9.9H5.3v-5.2l9.9-9.9Zm0 2.8-7.9 7.9v2.4h2.4l7.9-7.9-2.4-2.4ZM3 20h18v2H3v-2Z"/></svg>
+        Choose text on the picture
+      </button>
+      <p id="partNote" class="part-note" hidden><span id="partText"></span> <button id="showAll" class="link" type="button">Show all text</button></p>
     </div>
 
     <label for="out" class="field-label" id="outLabel">Recognized text. You can edit it before copying.</label>
@@ -95,9 +104,34 @@
 
   <div class="actions">
     <button id="copy" class="primary big" type="button" disabled>Copy text</button>
+    <button id="share" class="big" type="button" disabled hidden>Share</button>
     <button id="reset" class="big" type="button">Reset / New scan</button>
   </div>
   <p id="copyStatus" class="sr-only" role="status" aria-live="assertive"></p>
+</section>
+
+<!-- Screen 3: Choose text -->
+<section id="pickScreen" class="screen pick" aria-labelledby="pickTitle" hidden>
+  <header class="topbar">
+    <h1 id="pickTitle" tabindex="-1">Choose text</h1>
+    <button id="pickCancel" class="pill" type="button">Cancel</button>
+  </header>
+  <fieldset class="modes">
+    <legend class="sr-only">How to choose</legend>
+    <label class="mode"><input type="radio" name="pickMode" value="mark" checked><span>Highlight</span></label>
+    <label class="mode"><input type="radio" name="pickMode" value="crop"><span>Crop</span></label>
+  </fieldset>
+  <p id="pickHint" class="hint" role="status" aria-live="polite"></p>
+  <div class="pick-stage"><canvas id="pickCanvas" role="img" aria-label="The scanned page"></canvas></div>
+  <div id="markActions" class="actions">
+    <button id="undo" class="big" type="button" disabled>Undo</button>
+    <button id="clearMarks" class="big" type="button" disabled>Clear</button>
+    <button id="useMarks" class="primary big" type="button" disabled>Use text</button>
+  </div>
+  <div id="cropActions" class="actions" hidden>
+    <button id="wholePicture" class="big" type="button">Whole picture</button>
+    <button id="readCrop" class="primary big" type="button">Read this area</button>
+  </div>
 </section>
 
 <!-- Settings and About -->
@@ -144,8 +178,8 @@
     <h2 id="confirmTitle">Discard your edits?</h2>
     <p id="confirmBody">You changed the text but haven’t copied the latest version.</p>
     <div class="actions inline">
-      <button value="discard" class="danger big" type="submit">Discard and scan</button>
-      <button value="keep" class="big" type="submit" autofocus>Keep editing</button>
+      <button id="confirmYes" value="discard" class="danger big" type="submit">Discard and scan</button>
+      <button id="confirmNo" value="keep" class="big" type="submit" autofocus>Keep editing</button>
     </div>
   </form>
 </dialog>
