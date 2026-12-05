@@ -1,6 +1,8 @@
 /* TextSnap: scanner and text screens. */
 import { toGray, findPage, warp, textLines, evenLight } from './vision.js';
 import { readText, warmUp } from './ocr.js';
+import { assemble } from './text.js';
+import { createPicker, keepWords } from './pick.js';
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -26,7 +28,8 @@ function show(name) {
   screen = name;
   $('scanner').hidden = name !== 'scanner';
   $('textScreen').hidden = name !== 'text';
-  $(name === 'text' ? 'textTitle' : 'scanTitle').focus({ preventScroll: true });
+  $('pickScreen').hidden = name !== 'pick';
+  $({ text: 'textTitle', pick: 'pickTitle' }[name] || 'scanTitle').focus({ preventScroll: true });
 }
 
 /* ---------------- camera ---------------- */
@@ -182,6 +185,8 @@ function hasText(quad) {
 
 /* ---------------- capture and read ---------------- */
 let job = 0, ocrText = '', lastCopied = null, captures = 0;
+/* the straightened page at full size, and what was read on all of it: kept so part of it can be chosen */
+let page = null, full = null;
 
 function inset(q, f) {
   const cx = q.reduce((s, p) => s + p.x, 0) / 4, cy = q.reduce((s, p) => s + p.y, 0) / 4;
@@ -205,15 +210,11 @@ async function capture(quad) {
   stopCamera();
 
   const id = ++job;
-  ocrText = ''; lastCopied = null;
-  $('out').value = ''; $('out').disabled = true; $('copy').disabled = true;
-  $('out').hidden = $('outLabel').hidden = false; $('noText').hidden = true;
-  $('wordCount').textContent = '';
-  reading(0, 'Preparing the scan');
+  ocrText = ''; lastCopied = null; full = null; page = null; picker.reset();
+  waiting('Preparing the scan');
   show('text');
   await nextFrame();
 
-  let page;
   /* shrink the outline a little so the page's own edge and the desk behind it are left out */
   if (quad) page = warp(fg.getImageData(0, 0, vw, vh).data, vw, vh, inset(quad, 0.012), 2200);
   else {
@@ -225,15 +226,23 @@ async function capture(quad) {
   const view = canvasOf(page);
   $('shot').src = view.toDataURL('image/jpeg', 0.85); free(view);
 
+  const result = await readImage(page, id);
+  if (id !== job) return;
+  full = result;
+  showResult(result.text, '');
+}
+
+/** Read the text in a picture (ImageData). Progress is shown only while id is the current job. */
+async function readImage(img, id) {
   const lang = store.get('lang', 'eng');
-  let result = { text: '', confidence: 0 };
+  let result = { text: '', confidence: 0, blocks: [] };
   try {
-    const clean = canvasOf({ data: evenLight(page.data, page.width, page.height), width: page.width, height: page.height });
+    const clean = canvasOf({ data: evenLight(img.data, img.width, img.height), width: img.width, height: img.height });
     result = await readText(clean, lang, (p, label) => id === job && reading(p, label));
     free(clean);
     /* if the reader was unsure, try again on the unprocessed picture and keep the surer reading */
     if (id === job && result.confidence < 65) {
-      const plain = canvasOf(page);
+      const plain = canvasOf(img);
       const second = await readText(plain, lang, (p, label) => id === job && reading(p, label + ' (second try)'));
       free(plain);
       if (second.text && (!result.text || second.confidence > result.confidence)) result = second;
@@ -241,8 +250,15 @@ async function capture(quad) {
   } catch (e) {
     console.error(e);
   }
-  if (id !== job) return;
-  showResult(result.text);
+  return result;
+}
+
+/** Clear the text screen and show the progress bar while something is read. */
+function waiting(label) {
+  $('out').value = ''; $('out').disabled = true; $('copy').disabled = $('share').disabled = $('pick').disabled = true;
+  $('out').hidden = $('outLabel').hidden = $('pick').hidden = false; $('noText').hidden = true; $('partNote').hidden = true;
+  $('wordCount').textContent = '';
+  reading(0, label);
 }
 
 function reading(p, label) {
@@ -251,13 +267,18 @@ function reading(p, label) {
   $('readingBar').style.width = Math.round(p * 100) + '%';
 }
 
-function showResult(text) {
+/** Put text in the box. part says which part of the page it came from ('' for the whole page). */
+function showResult(text, part) {
   $('reading').hidden = true;
-  ocrText = text;
+  ocrText = text; lastCopied = null;
   const none = !text.trim();
   $('noText').hidden = !none;
   $('out').hidden = $('outLabel').hidden = none;
-  $('out').disabled = none; $('copy').disabled = none;
+  $('out').disabled = none; $('copy').disabled = $('share').disabled = none;
+  $('pick').disabled = !page; $('pick').hidden = none;
+  $('pickNoText').hidden = !page;
+  $('partText').textContent = part;
+  $('partNote').hidden = !part || !full || !full.text.trim();
   $('out').value = text;
   countWords();
   if (none) $('tryAgain').focus();
@@ -290,9 +311,40 @@ $('copy').onclick = async () => {
   copiedT = setTimeout(() => { b.textContent = 'Copy text'; $('copyStatus').textContent = ''; }, 2000);
 };
 
+/* ---------------- share ---------------- */
+let sharedT;
+$('share').hidden = !navigator.share;
+$('share').onclick = async () => {
+  const t = $('out').value;
+  if (!t) return;
+  try {
+    await navigator.share({ text: t });
+    lastCopied = t;
+  } catch (e) {
+    if (e && e.name === 'AbortError') return; /* the share sheet was closed without sharing */
+    const ok = await writeClipboard(t);
+    if (ok) lastCopied = t;
+    $('copyStatus').textContent = ok ? 'Sharing didn’t open, so the text was copied instead' : 'Sharing didn’t open';
+    const b = $('share');
+    b.textContent = ok ? 'Copied instead' : 'Couldn’t share';
+    clearTimeout(sharedT);
+    sharedT = setTimeout(() => { b.textContent = 'Share'; $('copyStatus').textContent = ''; }, 2500);
+  }
+};
+
 /* ---------------- reset / new scan ---------------- */
-function ask() {
-  const d = $('confirm');
+const CONFIRM = {
+  scan: ['Discard your edits?', 'You changed the text but haven’t copied the latest version.', 'Discard and scan'],
+  replace: ['Replace your edits?', 'You changed the text but haven’t copied the latest version. The chosen text will replace it.', 'Replace text'],
+};
+/** True when the box holds edits that were neither copied nor shared. */
+function edited() {
+  const t = $('out').value;
+  return !!t.trim() && t !== ocrText && t !== lastCopied;
+}
+function ask(kind = 'scan') {
+  const d = $('confirm'), [title, body, yes] = CONFIRM[kind];
+  $('confirmTitle').textContent = title; $('confirmBody').textContent = body; $('confirmYes').textContent = yes;
   return new Promise(res => {
     d.returnValue = '';
     d.addEventListener('close', () => res(d.returnValue === 'discard'), { once: true });
@@ -300,17 +352,96 @@ function ask() {
   });
 }
 async function newScan(check) {
-  const t = $('out').value;
-  if (check && t.trim() && t !== ocrText && t !== lastCopied && !(await ask())) { $('out').focus(); return; }
+  if (check && edited() && !(await ask())) { $('out').focus(); return; }
   job++;
-  ocrText = ''; lastCopied = null;
-  $('out').value = ''; $('shot').removeAttribute('src'); $('shotBox').open = false; $('wordCount').textContent = '';
+  ocrText = ''; lastCopied = null; page = full = null; picker.reset();
+  $('out').value = ''; $('partNote').hidden = true; $('shot').removeAttribute('src'); $('shotBox').open = false; $('wordCount').textContent = '';
   busy = false;
   show('scanner');
   startCamera();
 }
 $('reset').onclick = () => newScan(true);
 $('tryAgain').onclick = () => newScan(false);
+
+/* ---------------- choose text: highlight or crop ---------------- */
+const picker = createPicker($('pickCanvas'), paintPick);
+let pickMode = 'mark';
+
+function paintPick() {
+  const n = picker.selected.size, mark = pickMode === 'mark';
+  $('markActions').hidden = !mark; $('cropActions').hidden = mark;
+  $('undo').disabled = !picker.canUndo; $('clearMarks').disabled = !n;
+  $('useMarks').disabled = !n;
+  $('useMarks').textContent = n ? `Use ${n} word${n === 1 ? '' : 's'}` : 'Use text';
+  $('pickHint').textContent = mark
+    ? (picker.hasWords ? 'Swipe your finger over the words you want. Tap a highlighted word to remove it. Pinch to zoom.'
+      : 'No words were found on the whole page. Use Crop to read part of it again.')
+    : 'Drag the corners around the text you want. Pinch to zoom.';
+}
+function setPickMode(m) {
+  pickMode = m;
+  document.querySelectorAll('input[name="pickMode"]').forEach(r => { r.checked = r.value === m; });
+  picker.setMode(m); paintPick();
+}
+document.querySelectorAll('input[name="pickMode"]').forEach(r => r.addEventListener('change', () => setPickMode(r.value)));
+
+async function openPick(mode) {
+  if (!page || !$('shot').src) return;
+  try { await $('shot').decode(); } catch (e) {}
+  show('pick');
+  await nextFrame();
+  picker.open($('shot'), full ? full.blocks : []);
+  setPickMode(mode || (picker.hasWords ? pickMode : 'crop'));
+}
+$('pick').onclick = () => openPick();
+$('pickNoText').onclick = () => openPick('crop');
+$('pickCancel').onclick = () => { show('text'); $('pick').focus(); };
+$('undo').onclick = () => picker.undo();
+$('clearMarks').onclick = () => picker.clear();
+$('wholePicture').onclick = () => picker.wholePicture();
+addEventListener('resize', () => { if (screen === 'pick') picker.resize(); });
+
+$('useMarks').onclick = async () => {
+  if (!full || !picker.selected.size) return;
+  if (edited() && !(await ask('replace'))) { show('text'); $('out').focus(); return; }
+  const text = assemble(keepWords(full.blocks, picker.selected)).trim();
+  show('text');
+  showResult(text, 'Showing only the words you highlighted.');
+};
+
+$('readCrop').onclick = async () => {
+  const r = picker.crop;
+  if (!page || !r) return;
+  if (edited() && !(await ask('replace'))) { show('text'); $('out').focus(); return; }
+  const { W, H } = picker.size;
+  const whole = r.x0 <= 1 && r.y0 <= 1 && r.x1 >= W - 1 && r.y1 >= H - 1;
+  const id = ++job;
+  waiting('Preparing the area');
+  show('text');
+  await nextFrame();
+  /* the picture on screen may be smaller than the page that was read, so scale the box to the page */
+  const k = page.width / W, x0 = Math.round(r.x0 * k), y0 = Math.round(r.y0 * k);
+  const w = Math.max(1, Math.round((r.x1 - r.x0) * k)), h = Math.max(1, Math.round((r.y1 - r.y0) * k));
+  /* small areas are enlarged, which helps the reader with small print */
+  const up = Math.min(3, Math.max(1, 1600 / Math.max(w, h)));
+  const src = canvasOf(page), c = document.createElement('canvas');
+  c.width = Math.round(w * up); c.height = Math.round(h * up);
+  const cg = c.getContext('2d'); cg.imageSmoothingQuality = 'high';
+  cg.drawImage(src, x0, y0, w, h, 0, 0, c.width, c.height);
+  const area = cg.getImageData(0, 0, c.width, c.height);
+  free(src); free(c);
+  const result = await readImage(area, id);
+  if (id !== job) return;
+  if (whole) full = { ...result, blocks: up === 1 ? result.blocks : (full ? full.blocks : []) };
+  showResult(result.text, whole ? '' : 'Showing only the cropped area.');
+};
+
+$('showAll').onclick = async () => {
+  if (!full) return;
+  if (edited() && !(await ask('replace'))) { $('out').focus(); return; }
+  showResult(full.text, '');
+  $('out').focus();
+};
 
 /* ---------------- scanner buttons ---------------- */
 $('shutter').onclick = () => {

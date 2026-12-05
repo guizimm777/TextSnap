@@ -5,6 +5,7 @@
 <script type="module">
 import { toGray, findPage, homography, project, warp, textLines, orderCorners, evenLight } from '../js/vision.js';
 import { assemble } from '../js/text.js';
+import { wordLines, hitWords, keepWords, cropHandle, dragCrop } from '../js/pick.js';
 
 const results = [];
 const log = (ok, name, info = '') => {
@@ -107,6 +108,46 @@ await test('paragraphs stay separate; short list lines keep their own line', () 
 await test('smudges the reader was unsure about are dropped, real words kept', () => {
   const out = assemble([{ paragraphs: [{ lines: [L(0, 500, W('~', 20), W('Hello'), W('world')), L(0, 500, W('|', 30), W('=', 25)), L(0, 500, W('|', 95), W('paintings.')), L(0, 500, W('ii', 10), W('_', 15), W('Ee', 20))] }] }]);
   eq(out, 'Hello world paintings.', 'text');
+});
+
+/* two printed lines of three words, as the reader reports them, with positions */
+const BW = (text, x0, y0, x1, y1) => ({ text, confidence: 90, bbox: { x0, y0, x1, y1 } });
+const BL = (...words) => ({ bbox: { x0: words[0].bbox.x0, x1: words[words.length - 1].bbox.x1, y0: words[0].bbox.y0, y1: words[0].bbox.y1 }, words });
+const twoLines = () => [{ paragraphs: [{ lines: [
+  BL(BW('Alpha', 0, 0, 100, 30), BW('beta', 120, 0, 200, 30), BW('gamma', 220, 0, 340, 30)),
+  BL(BW('Delta', 0, 50, 100, 80), BW('epsilon', 120, 50, 250, 80), BW('zeta', 270, 50, 340, 80)),
+] }] }];
+await test('a swipe along one line marks only the words it passes over', () => {
+  const ids = hitWords(wordLines(twoLines()), [P(130, 22), P(330, 26)]);
+  eq(JSON.stringify(ids.sort()), '[1,2]', 'ids');
+});
+await test('a crooked swipe between two lines snaps to the nearer line', () => {
+  const ids = hitWords(wordLines(twoLines()), [P(10, 34), P(90, 38)]);
+  eq(JSON.stringify(ids), '[0]', 'ids');
+});
+await test('a swipe down the page marks a word on each line it crosses', () => {
+  const ids = hitWords(wordLines(twoLines()), [P(160, 5), P(160, 75)]);
+  eq(JSON.stringify(ids.sort()), '[1,4]', 'ids');
+});
+await test('a swipe far from the text marks nothing', () => {
+  eq(hitWords(wordLines(twoLines()), [P(10, 300), P(300, 300)]).length, 0, 'count');
+});
+await test('only the highlighted words become the text, in reading order', () => {
+  const blocks = twoLines();
+  eq(assemble(keepWords(blocks, new Set([1, 2, 3]))), 'beta gamma Delta', 'text');
+  eq(assemble(keepWords(blocks, new Set([0, 1, 2, 3, 4, 5]))), assemble(blocks), 'all words');
+});
+await test('crop box: corners, edges, inside and outside are told apart', () => {
+  const r = { x0: 100, y0: 100, x1: 300, y1: 400 };
+  eq(cropHandle(r, P(102, 98), 20), 'nw', 'corner'); eq(cropHandle(r, P(298, 401), 20), 'se', 'corner');
+  eq(cropHandle(r, P(200, 395), 20), 's', 'edge'); eq(cropHandle(r, P(200, 250), 20), 'move', 'inside');
+  eq(cropHandle(r, P(20, 20), 20), 'new', 'outside');
+});
+await test('crop box stays inside the picture and never gets too small', () => {
+  const r = { x0: 100, y0: 100, x1: 300, y1: 400 };
+  eq(JSON.stringify(dragCrop(r, 'move', 500, -500, 400, 500, 40)), JSON.stringify({ x0: 200, y0: 0, x1: 400, y1: 300 }), 'move');
+  eq(JSON.stringify(dragCrop(r, 'nw', 1000, 1000, 400, 500, 40)), JSON.stringify({ x0: 260, y0: 360, x1: 300, y1: 400 }), 'shrink');
+  eq(JSON.stringify(dragCrop(r, 'e', 900, 0, 400, 500, 40)), JSON.stringify({ x0: 100, y0: 100, x1: 400, y1: 400 }), 'grow');
 });
 
 await test('release.json and the offline worker carry the same version', async () => {
