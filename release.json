@@ -1,13 +1,10 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "released": "2026-12-05",
   "notes": [
-    "Made for the Boeing 777 cockpit display: point the phone at the screen and it finds the screen, waits until you hold steady, and scans by itself.",
-    "Only the message is kept: the header (time, title, status) and the text. The ATC, Flight Information, Company, Review, Manager and New Messages buttons and Print, Return and Exit are left out.",
-    "Much better reading of light text on a dark screen. Closely spaced lines are no longer run together, and every screen is read twice, keeping the surer reading of each line.",
-    "Aviation words the reader confuses are put right, such as RWY, QNH, NOSIG, CLSD and LIZFW.",
-    "Lines and columns stay as on the screen, so loadsheets keep their layout.",
-    "Simpler scanner: one Scan now button. Auto scan is in Settings. The flashlight button is gone (it only causes glare on screens).",
-    "Printed pages still work as before."
+    "Sharper scans on iPhones with several back cameras: TextSnap uses the camera that switches to the close-focus lens by itself, as the Camera app does.",
+    "Each scan takes a few frames and keeps the sharpest one.",
+    "New Take photo button: opens the iPhone camera and reads the photo. Use it when the live scan struggles.",
+    "If a scan is too blurred to read, TextSnap says so and suggests what to do, instead of showing wrong text."
   ]
 }
