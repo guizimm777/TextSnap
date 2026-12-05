@@ -215,6 +215,7 @@ export function messageLines(readings, bg = () => 0) {
   else rows = rows.map(ws => ws.filter(w => !isControl(w.text))).filter(ws => ws.length);
   const foot = rows.findIndex((ws, i) => i > 0 && ws.some(w => ['PRINT', 'RETURN', 'EXIT'].some(k => nearly(w.text.trim().replace(/[^A-Z]/g, ''), k))));
   if (foot > 0) rows = rows.slice(0, foot);
+  rows.header = head >= 0;
   return rows;
 }
 
@@ -318,7 +319,8 @@ const SETTINGS = mode => ({ tessedit_pageseg_mode: String(mode), tessedit_char_w
  * Read the message on a straightened display ({ data, width, height }, RGBA).
  * recognize(image, settings, label) runs the text reader on a picture and resolves to its blocks.
  * The picture is read twice, in two of the reader's layout modes, and the better reading of each line is kept.
- * Returns { text, rows, blocks }: blocks has every kept word with its position, in the reader's shape.
+ * Returns { text, rows, blocks, header, confidence }: blocks has every kept word with its position, in the reader's shape;
+ * header says whether the message's header line was found; confidence is the reader's mean certainty (0-100) of the kept words.
  */
 export async function readScreen(img, recognize) {
   const { width: w, height: h } = img;
@@ -332,7 +334,8 @@ export async function readScreen(img, recognize) {
   }
   const g = toGray(img.data, w, h);
   const rows = messageLines(readings, wd => backgroundOf(g, w, h, wd.bbox));
-  return { text: layoutScreen(rows), rows, blocks: blocksOf(rows) };
+  const kept = rows.flat(), confidence = kept.length ? kept.reduce((s, w) => s + w.confidence, 0) / kept.length : 0;
+  return { text: layoutScreen(rows), rows, blocks: blocksOf(rows), header: !!rows.header, confidence };
 }
 
 /** Lines of words in the reader's shape (blocks → paragraphs → lines → words), for highlighting. */

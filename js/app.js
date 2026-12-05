@@ -60,6 +60,27 @@ function problem(kind) {
   say(text[0]);
 }
 
+/* iPhones with several back lenses also offer a combined camera that switches to the close-focus lens by itself,
+   as the Camera app does; the plain back camera goes blurry when held close to a screen */
+const COMBINED = [/back triple camera/i, /back dual wide camera/i, /back dual camera/i];
+async function openStream() {
+  const size = { width: { ideal: 3840 }, height: { ideal: 2160 } }, gum = video => navigator.mediaDevices.getUserMedia({ audio: false, video });
+  const saved = store.get('camera', '');
+  if (saved) { try { return await gum({ deviceId: { exact: saved }, ...size }); } catch (e) { store.set('camera', ''); } }
+  const s = await gum({ facingMode: { ideal: 'environment' }, ...size });
+  try {
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    const best = COMBINED.map(r => cams.find(d => r.test(d.label))).find(Boolean);
+    const now = s.getVideoTracks()[0].getSettings().deviceId;
+    if (best && best.deviceId && best.deviceId !== now) {
+      s.getTracks().forEach(t => t.stop());
+      try { const c = await gum({ deviceId: { exact: best.deviceId }, ...size }); store.set('camera', best.deviceId); return c; }
+      catch (e) { return await gum({ facingMode: { ideal: 'environment' }, ...size }); }
+    }
+  } catch (e) {}
+  return s;
+}
+
 function startCamera() {
   if (stream || starting) return starting;
   starting = (async () => {
@@ -68,7 +89,7 @@ function startCamera() {
     say('Starting the camera…');
     let s;
     try {
-      s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+      s = await openStream();
     } catch (e) {
       const n = e && e.name;
       problem(n === 'NotAllowedError' || n === 'SecurityError' ? 'denied' : n === 'NotFoundError' || n === 'OverconstrainedError' || n === 'TypeError' ? 'nocam' : 'error');
@@ -183,21 +204,56 @@ function canvasOf(img) {
 }
 const free = c => { if (c) { c.width = 0; c.height = 0; } };
 
+/** Sharpness of the part of a picture inside quad: how strongly neighbouring pixels differ (blur makes it small). */
+function sharpness(canvas, quad) {
+  const xs = quad ? quad.map(p => p.x) : [0, canvas.width], ys = quad ? quad.map(p => p.y) : [0, canvas.height];
+  const x0 = Math.max(0, Math.min(...xs)), y0 = Math.max(0, Math.min(...ys));
+  const bw = Math.max(1, Math.min(canvas.width, Math.max(...xs)) - x0), bh = Math.max(1, Math.min(canvas.height, Math.max(...ys)) - y0);
+  const k = Math.min(1, 640 / Math.max(bw, bh)), w = Math.max(8, Math.round(bw * k)), h = Math.max(8, Math.round(bh * k));
+  size(T, w, h); tg.drawImage(canvas, x0, y0, bw, bh, 0, 0, w, h);
+  const g = toGray(tg.getImageData(0, 0, w, h).data, w, h);
+  let sum = 0;
+  for (let y = 1; y < h - 1; y++) for (let x = 1, i = y * w + 1; x < w - 1; x++, i++) { const l = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w]; sum += l * l; }
+  return sum / ((w - 2) * (h - 2));
+}
+
+/** Look for a screen, then a page, in a whole picture. Returns { quad, kind } in the picture's pixels. */
+function detect(canvas) {
+  const s = Math.min(1, 480 / Math.max(canvas.width, canvas.height)), w = Math.round(canvas.width * s), h = Math.round(canvas.height * s);
+  size(A, w, h); ag.drawImage(canvas, 0, 0, w, h);
+  const gray = toGray(ag.getImageData(0, 0, w, h).data, w, h);
+  let kind = 'screen', r = findScreen(gray, w, h);
+  if (r.status === 'none') { kind = 'page'; r = findPage(gray, w, h); }
+  return r.status === 'none' || !r.quad ? { quad: null, kind: null } : { quad: r.quad.map(p => ({ x: p.x / s, y: p.y / s })), kind };
+}
+
 async function capture(quad, kind) {
   if (busy || !stream) return;
   busy = true; stopLoop();
   document.body.dataset.captures = ++captures;
   const vw = video.videoWidth, vh = video.videoHeight;
-  const frame = document.createElement('canvas'); frame.width = vw; frame.height = vh;
-  const fg = frame.getContext('2d'); fg.drawImage(video, 0, 0);
+  /* a few frames in a row; the sharpest is kept (the camera may still be settling its focus) */
+  let frame = null, best = -1;
+  for (let i = 0; i < 4; i++) {
+    if (i) await new Promise(r => setTimeout(r, 90));
+    const c = document.createElement('canvas'); c.width = vw; c.height = vh; c.getContext('2d').drawImage(video, 0, 0);
+    const sh = sharpness(c, quad);
+    if (sh > best) { free(frame); frame = c; best = sh; } else free(c);
+  }
   $('flash').hidden = false; setTimeout(() => { $('flash').hidden = true; }, 120);
   stopCamera();
+  await readPicture(frame, quad, kind);
+}
 
+/** Read a picture of a screen or page (a canvas, which is freed). quad and kind as found, or null to look for them. */
+async function readPicture(frame, quad, kind) {
+  const vw = frame.width, vh = frame.height, fg = frame.getContext('2d');
   const id = ++job;
   ocrText = ''; lastCopied = null; full = null; page = null; picker.reset();
   waiting('Preparing the scan');
   show('text');
   await nextFrame();
+  if (!quad) ({ quad, kind } = detect(frame));
 
   /* a screen's outline is widened a little: glare at its edge can pull the outline into the first letters */
   if (quad && kind === 'screen') page = warp(fg.getImageData(0, 0, vw, vh).data, vw, vh, inset(quad, -0.03), 1600);
@@ -216,20 +272,25 @@ async function capture(quad, kind) {
   const view = canvasOf(page);
   $('shot').src = view.toDataURL('image/jpeg', 0.85); free(view);
 
-  const result = await readKind(page, kind, id);
+  const result = await readKind(page, kind, id, true);
   if (id !== job) return;
   full = result;
-  showResult(result.text, '');
+  showResult(result.text, '', result.unclear);
 }
 
-/** Read a screen or a printed page (ImageData). Returns { text, blocks, kind }. */
-async function readKind(img, kind, id) {
+/**
+ * Read a screen or a printed page (ImageData). Returns { text, blocks, kind, unclear }.
+ * whole: the picture is a whole screen, so a message header is expected; without one, and with the reader unsure,
+ * the picture was too blurred to read and no text is given (unclear) rather than guesses.
+ */
+async function readKind(img, kind, id, whole = false) {
   if (kind !== 'screen') return { ...(await readImage(img, id)), kind: 'page' };
   try {
     const r = await readScreen(img, async (pic, params, label) => {
       const c = canvasOf(pic);
       try { return await recognize(c, 'eng', params, (p, l) => id === job && reading(p, l), label); } finally { free(c); }
     });
+    if (whole && !r.header && r.confidence < 75) return { text: '', blocks: [], kind, unclear: true };
     return { text: r.text, blocks: r.blocks, kind };
   } catch (e) {
     console.error(e);
@@ -273,15 +334,17 @@ function reading(p, label) {
 }
 
 /** Put text in the box. part says which part of the page it came from ('' for the whole page). */
-function showResult(text, part) {
+function showResult(text, part, unclear = false) {
   $('reading').hidden = true;
+  $('noTextTitle').textContent = unclear ? 'The picture wasn’t sharp enough to read' : 'No readable text found';
+  $('noTextBody').hidden = unclear; $('unclearBody').hidden = !unclear;
   ocrText = text; lastCopied = null;
   const none = !text.trim();
   $('noText').hidden = !none;
   $('out').hidden = $('outLabel').hidden = none;
   $('out').disabled = none; $('copy').disabled = $('share').disabled = none;
   $('pick').disabled = !page; $('pick').hidden = none;
-  $('pickNoText').hidden = !page;
+  $('pickNoText').hidden = !page || unclear;
   $('partText').textContent = part;
   $('partNote').hidden = !part || !full || !full.text.trim();
   $('out').value = text;
@@ -460,6 +523,34 @@ $('shutter').onclick = () => {
   capture(fresh, fresh ? last.kind : null);
 };
 $('camRetry').onclick = () => startCamera();
+
+/* Take photo: the phone's own camera app, which focuses up close and takes sharper pictures than a video frame */
+function takePhoto() {
+  if (busy) return;
+  $('photoInput').value = '';
+  $('photoInput').click();
+}
+$('photo').onclick = takePhoto;
+$('photoNoText').onclick = () => { job++; busy = false; takePhoto(); };
+$('photoInput').addEventListener('change', async () => {
+  const file = $('photoInput').files && $('photoInput').files[0];
+  if (!file || busy) return;
+  busy = true; stopCamera();
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    /* the picture is shown the right way up (the browser follows the photo's orientation); very large photos are reduced */
+    const s = Math.min(1, 3000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    document.body.dataset.captures = ++captures;
+    await readPicture(c, null, null);
+  } catch (e) {
+    console.error(e);
+    busy = false; show('scanner'); startCamera(); notice('That photo could not be opened');
+  } finally { URL.revokeObjectURL(url); }
+});
+$('photoInput').addEventListener('cancel', () => { if (!busy && screen === 'scanner') startCamera(); });
 
 /* the flashlight and camera go off whenever the app is hidden; the camera comes back on return */
 document.addEventListener('visibilitychange', () => {

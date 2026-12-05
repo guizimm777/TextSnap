@@ -48,11 +48,18 @@
   </div>
 
   <div class="controls">
+    <button id="photo" class="pill" type="button" aria-describedby="photoHint">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 4.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+      Take photo
+    </button>
+    <span id="photoHint" class="sr-only">Opens the phone’s camera; the photo is then read like a scan.</span>
+    <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
     <button id="shutter" class="shutter" type="button" aria-describedby="shutterHint">
       <span class="ring"><span class="dot"></span></span>
       <span class="label">Scan now</span>
     </button>
     <span id="shutterHint" class="sr-only">Captures what the camera sees now. If a screen or page is outlined, only that is kept.</span>
+    <span class="balance" aria-hidden="true"></span>
   </div>
 </section>
 
@@ -70,10 +77,17 @@
     </div>
 
     <div id="noText" class="notice" hidden>
-      <h2>No readable text found</h2>
-      <p>The scan did not contain text the app could read. This happens when the picture is blurry, has strong reflections, or the text is very small in it.</p>
-      <p>Try again with the screen filling most of the camera view, held steady, without glare.</p>
+      <h2 id="noTextTitle">No readable text found</h2>
+      <div id="noTextBody">
+        <p>The scan did not contain text the app could read. This happens when the picture is blurry, has strong reflections, or the text is very small in it.</p>
+        <p>Try again with the screen filling most of the camera view, held steady, without glare.</p>
+      </div>
+      <div id="unclearBody" hidden>
+        <p>The camera was probably too close to focus.</p>
+        <p>Hold the phone about 30 cm (a forearm’s length) from the screen and keep it still until it scans, or tap <b>Take photo</b>: the iPhone camera focuses better up close.</p>
+      </div>
       <button id="tryAgain" class="primary big" type="button">Try again</button>
+      <button id="photoNoText" class="big" type="button">Take photo</button>
       <button id="pickNoText" class="big" type="button">Crop the picture and read it again</button>
     </div>
 
