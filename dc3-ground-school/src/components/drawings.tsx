@@ -121,10 +121,16 @@ const AnnunciatorZones: D = ({ highlight }) => {
   );
 };
 
+// Illustration supplied by the course author (not extracted from a manual).
+const FuelTanksImage: D = () => (
+  <img src="./drawings/fuel-tanks.jpg" alt="Plan view of the DC-3 with the four fuel tanks outlined: left and right main 210 US gal each, left and right aux 201 US gal each" className="drawing" style={{ width: '100%', display: 'block' }} />
+);
+
 export const DRAWINGS: Record<string, D> = {
   annunciatorZones: AnnunciatorZones,
   pedestalZones: PedestalZones,
   fuelTanksPlan: FuelTanksPlan,
+  fuelTanksImage: FuelTanksImage,
   cockpitZones: CockpitZones,
 };
 
