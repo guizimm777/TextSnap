@@ -88,12 +88,20 @@ class Narrator {
 
   private speak(my: number, text: string, done: () => void) {
     if (!this.supported) return done();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = 1;
-    u.lang = 'en-US';
-    u.onend = done;
-    u.onerror = done;
-    if (my === this.token) window.speechSynthesis.speak(u);
+    // Short sentence-sized utterances sound more natural than one long block, and
+    // avoid the cut-off some browsers apply to long utterances.
+    const chunks = spokenText(text).match(/[^.!?;:]+[.!?;:]*\s*/g) ?? [text];
+    const voice = pickVoice();
+    chunks.forEach((c, i) => {
+      const u = new SpeechSynthesisUtterance(c.trim());
+      u.rate = load<number>('narrRate', 0.95);
+      u.pitch = 1;
+      u.lang = voice?.lang ?? 'en-US';
+      if (voice) u.voice = voice;
+      if (i === chunks.length - 1) u.onend = done;
+      u.onerror = (e) => { if ((e as SpeechSynthesisErrorEvent).error !== 'canceled' && (e as SpeechSynthesisErrorEvent).error !== 'interrupted') done(); };
+      if (my === this.token) window.speechSynthesis.speak(u);
+    });
   }
 
   pause() {
@@ -124,3 +132,39 @@ class Narrator {
 
 export const narrator = new Narrator();
 if (typeof window !== 'undefined') (window as any).__narrator = narrator;
+
+/** Say aviation abbreviations the way a pilot would. Display text is unchanged. */
+export function spokenText(t: string): string {
+  return t
+    .replace(/(\d)\s?°\s?C\b/g, '$1 degrees Celsius')
+    .replace(/\bin\.\s?Hg\b/g, 'inches of mercury')
+    .replace(/\bpsi\b/gi, 'P S I')
+    .replace(/\bRPM\b/g, 'R P M')
+    .replace(/\bCHT\b/g, 'C H T')
+    .replace(/\bBHP\b/g, 'brake horsepower')
+    .replace(/\bKIAS\b/g, 'knots indicated')
+    .replace(/\bgal\b\.?/g, 'gallons')
+    .replace(/\blb\b\.?/g, 'pounds')
+    .replace(/\bMP\b/g, 'manifold pressure')
+    .replace(/\bF\/O\b/g, 'First Officer');
+}
+
+const PREFER = [/natural/i, /neural/i, /premium/i, /enhanced/i, /siri/i, /samantha|ava|allison|evan|zoe|nicky/i, /google us english/i, /google uk english/i, /daniel|serena|karen/i];
+
+export function voicesEn(): SpeechSynthesisVoice[] {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+  return (window.speechSynthesis.getVoices?.() ?? []).filter((v) => /^en[-_]/i.test(v.lang));
+}
+
+/** The user's saved choice, else the most natural-sounding English voice installed. */
+export function pickVoice(): SpeechSynthesisVoice | undefined {
+  const vs = voicesEn();
+  const saved = load<string>('narrVoice', '');
+  const s = vs.find((v) => v.voiceURI === saved);
+  if (s) return s;
+  const score = (v: SpeechSynthesisVoice) => {
+    const i = PREFER.findIndex((r) => r.test(v.name));
+    return (i < 0 ? 99 : i) + (/en[-_]US/i.test(v.lang) ? 0 : 0.5) + (v.localService ? 0.2 : 0);
+  };
+  return [...vs].sort((a, b) => score(a) - score(b))[0];
+}

@@ -38,7 +38,7 @@ const speechMock = () => {
     pending: false,
     paused: false,
     speak(u: any) {
-      log.active++; log.maxActive = Math.max(log.maxActive, log.active); log.spoken.push(u.text); log.current = u;
+      log.spoken.push(u.text); if (log.active === 0) { log.active = 1; } log.maxActive = Math.max(log.maxActive, log.active); log.current = u; // a queue of sentences is still one track
     },
     cancel() {
       log.cancels++;

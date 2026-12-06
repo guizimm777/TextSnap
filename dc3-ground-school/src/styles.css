@@ -297,3 +297,4 @@ svg text.small { font-size: 14px; }
 .schem-box:has(img.drawing), .schem-inner:has(img.drawing) { aspect-ratio: 3 / 2; }
 .schem-inner:has(img.drawing) .hotspot { font-size: 0; padding: 0; width: 28px; min-width: 28px; height: 28px; min-height: 28px; background: #fff8; }
 .schem-inner:has(img.drawing) .hotspot.on { background: var(--accent); }
+.narr-voice{max-width:190px;min-height:40px;border-radius:8px;padding:0 6px}
