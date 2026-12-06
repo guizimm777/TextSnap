@@ -6,6 +6,7 @@ import {
 import SourceLink from './SourceLink';
 import ElecSim from './ElecSim';
 import GearWarnSim from './GearWarnSim';
+import PowerChartSim from './PowerChartSim';
 
 const TANK_X: Record<Tank, number> = { LA: 120, LM: 310, RM: 690, RA: 880 };
 const SEL_X: Record<Side, number> = { L: 300, R: 700 };
@@ -181,5 +182,5 @@ const FuelRunDry: FC = () => {
   );
 };
 
-export const SIMS: Record<string, FC> = { fuelFlow: FuelFlow, fuelRunDry: FuelRunDry, electricalBus: ElecSim, gearWarning: GearWarnSim };
+export const SIMS: Record<string, FC> = { fuelFlow: FuelFlow, fuelRunDry: FuelRunDry, electricalBus: ElecSim, gearWarning: GearWarnSim, powerChart: PowerChartSim };
 export function registerSim(name: string, c: FC) { SIMS[name] = c; }

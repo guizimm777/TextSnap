@@ -4,7 +4,7 @@ import { sourceById, pdfIndex } from '../data/sources';
 import { VARIANTS } from '../data/variants';
 import type { SourceRef } from '../types';
 import { STEP_SCHEMATICS } from '../data/sims/stepSchematic';
-const CUSTOM_SIMS = ['fuelFlow', 'fuelRunDry', 'electricalBus', 'gearWarning'];
+const CUSTOM_SIMS = ['fuelFlow', 'fuelRunDry', 'electricalBus', 'gearWarning', 'powerChart'];
 
 export function validateContent(): string[] {
   const errors: string[] = [];

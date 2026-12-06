@@ -13,11 +13,11 @@ const nodes: SNode[] = [
   ...wingSec('li', 'L inner', 290),
   ...wingSec('ri', 'R inner', 710),
   ...wingSec('ro', 'R outer', 890),
-  { id: 'fus', label: 'Fuselage', x: 500, y: 200, w: 120, h: 300 },
+  { id: 'fus', label: 'Fuselage', x: 500, y: 240, w: 120, h: 240 },
   { id: 'tl', label: 'L stabilizer', x: 360, y: 400, w: 160, h: 34 },
   { id: 'tv', label: 'Fin', x: 500, y: 400, w: 90, h: 34 },
   { id: 'tr', label: 'R stabilizer', x: 640, y: 400, w: 160, h: 34 },
-  { id: 'dv', label: 'Distributor valve', x: 500, y: 80, w: 200, h: 40 },
+  { id: 'dv', label: 'Distributor valve', x: 500, y: 50, w: 200, h: 40 },
 ];
 const all = (secs: string[], tubes: string[]) => secs.flatMap((s) => tubes.map((t) => `${s}-${t}`));
 

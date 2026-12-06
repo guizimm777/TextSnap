@@ -253,3 +253,8 @@ svg text.small { font-size: 14px; }
 .lamp b { font-size: 1.2rem; }
 .lamp.amber-on { background: #ffb000; color: #000; border-color: var(--amber); }
 .lamp.horn-on { background: var(--no); color: #fff; border-color: var(--no); }
+
+.chart-grid { font-size: 0.85rem; overflow-x: auto; display: block; }
+.chart-grid td, .chart-grid th { text-align: center; padding: 4px 6px; }
+.chart-grid .hl-cell { background: var(--hl); color: #000; font-weight: 700; border-radius: 4px; }
+.readout { margin: 10px 0; padding: 12px 14px; border: 2px solid var(--accent); border-radius: 12px; font-size: 1.15rem; }
