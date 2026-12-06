@@ -138,6 +138,27 @@ export default function Course({ chapterId, pageIndex }: { chapterId: string; pa
         )}
       </main>
 
+      {idx === 0 && fp.page.type === 'teach' && (
+        <section className="chapter-intro" data-testid="chapter-intro" aria-label="Chapter overview">
+          <strong>Chapter {ch.number} of {CHAPTERS.length}: {ch.title}</strong>
+          <span>In this chapter: {ch.lessons.map((l) => l.title).join(' → ')}.</span>
+          {prevCh && <span className="muted">Builds on: {prevCh.title}.</span>}
+        </section>
+      )}
+      {idx === pages.length - 1 && (
+        <section className="chapter-end" data-testid="chapter-end" aria-label="Chapter wrap-up">
+          <strong>End of chapter {ch.number}: {ch.title}</strong>
+          <span>You covered: {ch.lessons.map((l) => l.title).join(', ')}.</span>
+          {nextCh ? (
+            <button className="pager-btn primary" onClick={() => go({ name: 'learn', chapterId: nextCh.id, pageIndex: 0 })} data-testid="next-chapter-card">
+              Next: chapter {nextCh.number}, {nextCh.title} ›
+            </button>
+          ) : (
+            <span>That was the last chapter. Use Browse to review, or take a Questions Only exam.</span>
+          )}
+        </section>
+      )}
+
       <nav className="pager">
         <button className="pager-btn" onClick={prev} disabled={idx === 0 && !prevCh} data-testid="prev">‹ Previous</button>
         <div className="pager-dots" aria-hidden>

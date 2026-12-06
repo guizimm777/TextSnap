@@ -285,3 +285,7 @@ svg text.small { font-size: 14px; }
   .cov tr { border-bottom: 2px solid var(--line); padding: 6px 0; }
   .cov td { border: 0; padding: 3px 8px; overflow-wrap: anywhere; }
 }
+
+.chapter-intro,.chapter-end{display:flex;flex-direction:column;gap:6px;margin:0 16px 12px;padding:12px 14px;border-radius:10px;background:var(--panel,#1c2733);border:1px solid rgba(255,255,255,.12)}
+.chapter-end .pager-btn{align-self:flex-start}
+.chapter-intro .muted{opacity:.7}
