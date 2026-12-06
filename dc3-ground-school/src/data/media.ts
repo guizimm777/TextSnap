@@ -13,7 +13,7 @@ export const MISSING_ASSETS: MissingAsset[] = [
     id: '3d-models',
     what: 'Interactive 3D models of components and installations.',
     reason: 'No verified geometry (dimensioned drawings or photogrammetry) is available in the source set. Building 3D models would mean guessing at shapes and locations.',
-    usedInstead: 'Animated 2D schematics where the text establishes the flow (fuel), labeled zone maps for locations.',
+    usedInstead: 'Animated 2D step-through schematics where the text establishes the flow or logic (fuel, electrical buses, feathering, hydraulics, gear, de-ice cycle, heater protection, static and vacuum systems), and labeled zone maps for locations.',
   },
   {
     id: 'recorded-narration',
