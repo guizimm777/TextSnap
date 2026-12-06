@@ -6,6 +6,7 @@ import type { SourceRef } from '../types';
 import { STEP_SCHEMATICS } from '../data/sims/stepSchematic';
 import { FIGURES, imageRef } from '../data/figures';
 import { PAGE_PHOTOS } from '../data/pagePhotos';
+import { EXPLAIN } from '../data/explain/all';
 const CUSTOM_SIMS = ['fuelFlow', 'fuelRunDry', 'electricalBus', 'gearWarning', 'powerChart'];
 
 export function validateContent(): string[] {
@@ -54,6 +55,10 @@ export function validateContent(): string[] {
   for (const [pid, ids] of Object.entries(PAGE_PHOTOS)) {
     if (!allPageIds.has(pid)) errors.push(`pagePhotos: unknown page ${pid}`);
     for (const id of ids) if (!FIGURES[id]) errors.push(`pagePhotos ${pid}: unknown figure ${id}`);
+  }
+  for (const [pid, blocks] of Object.entries(EXPLAIN)) {
+    if (!allPageIds.has(pid)) errors.push(`explain: unknown page ${pid}`);
+    blocks.forEach((b) => { if (!b.sources.length) errors.push(`explain ${pid}: "${b.title}" has no source`); b.sources.forEach((r) => refOk(r, `explain ${pid}`)); });
   }
   for (const f of Object.values(FIGURES)) {
     const r = imageRef(f);

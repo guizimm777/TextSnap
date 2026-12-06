@@ -1,4 +1,5 @@
 import { CHAPTERS } from '../data/course';
+import { EXPLAIN } from '../data/explain/all';
 import type { Chapter, Lesson, Page } from '../types';
 
 /** One screen of the course. A knowledge-check page becomes one screen per question. */
@@ -41,6 +42,7 @@ export function narrationText(p: Page): string {
   const parts = [p.title + '.', ...p.body];
   if (p.bullets) parts.push(...p.bullets.map((b) => (/[.!?:]$/.test(b) ? b : b + '.')));
   if (p.facts) parts.push(...p.facts.map((f) => `${f.item}: ${f.value}.`));
+  for (const e of EXPLAIN[p.id] ?? []) parts.push(e.title + '.', ...e.paras);
   if (p.caution) parts.push('Caution. ' + p.caution);
   return parts.join(' ');
 }

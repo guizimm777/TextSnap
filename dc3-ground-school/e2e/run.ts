@@ -10,6 +10,7 @@ import { mkdirSync } from 'node:fs';
 import { CHAPTERS, QUESTIONS, questionById } from '../src/data/course';
 import { flatPages } from '../src/lib/course';
 import { dropboxUrl, pdfIndex, sourceById } from '../src/data/sources';
+import { EXPLAIN } from '../src/data/explain/all';
 
 // Resolved with require so a globally installed Playwright also works.
 const { chromium } = createRequire(import.meta.url)('playwright') as typeof import('playwright');
@@ -187,6 +188,26 @@ async function testSourceLinks(page: Page) {
   let bad = 0;
   for (const q of QUESTIONS) if (pdfIndex(sourceById(q.source.doc)!, q.source.page) == null) bad++;
   check(bad === 0, 'Every question source resolves to a PDF page');
+}
+
+async function testExplanations(page: Page) {
+  console.log(' Explanations');
+  const ch = CHAPTERS.find((c) => c.id === 'propeller')!;
+  const idx = flatPages(ch).findIndex((f) => f.page.id === 'prop-6');
+  await page.goto(BASE + `#/learn/propeller/${idx + 1}`);
+  const blocks = page.getByTestId('explain');
+  const want = EXPLAIN['prop-6'];
+  check(await blocks.count() === want.length, `Lesson page shows its ${want.length} explanation sections`);
+  check((await blocks.first().locator('h2').innerText()) === want[0].title, 'Explanation heading matches the data');
+  const srcLinks = await blocks.first().locator('a[data-src-doc]').count();
+  check(srcLinks === want[0].sources.length, `Explanation cites its sources (${srcLinks} links)`);
+  const docs = await blocks.locator('a[data-src-doc]').evaluateAll((as) => as.map((a) => a.getAttribute('data-src-doc')));
+  check(docs.includes('AOL') && docs.includes('NOTES'), 'Explanation links to the Boeing bulletin and the study notes');
+  // Background blocks carry a visible label.
+  const bgId = Object.keys(EXPLAIN).find((id) => EXPLAIN[id].some((e) => e.basis === 'background') && id.startsWith('prop-'))!;
+  const bIdx = flatPages(ch).findIndex((f) => f.page.id === bgId);
+  await page.goto(BASE + `#/learn/propeller/${bIdx + 1}`);
+  check(await page.locator('.explain.background .bg-note').first().isVisible(), 'General-background explanations are labeled');
 }
 
 async function runExam(page: Page, len: number) {
@@ -387,6 +408,7 @@ async function main() {
         await testResume(page);
         await testNarration(page);
         await testSourceLinks(page);
+        await testExplanations(page);
         await testExam(page);
         await testPractice(page);
         await testChapterCheck(page);

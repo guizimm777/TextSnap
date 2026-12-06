@@ -58,6 +58,15 @@ export interface ManualFigure {
 
 export type Figure = SchematicFigure | ManualFigure;
 
+/** A longer explanation block shown under a page's key points. */
+export interface Explain {
+  title: string; // e.g. "How it works", "In the cockpit", "Why it matters", "Checkride tip"
+  paras: string[];
+  sources: SourceRef[];
+  /** 'background': general aviation knowledge that explains a manual fact; not stated in the DC-3 sources. */
+  basis?: 'background';
+}
+
 export interface FactRow {
   item: string;
   value: string;

@@ -65,6 +65,14 @@ extracted files, each page shows a card linking to the printed figure instead.
   Tap labels on figures to identify components; *Hide labels* and *Enlarge* on
   every figure. Step-through schematics have Play / Pause / Replay / Step, zoom
   and reset. Knowledge checks sit at the end of each lesson.
+- **Explanations:** under the key points, every lesson page has longer text:
+  *How it works*, *In the cockpit*, *Why it matters*, checkride tips. Each block
+  links to its sources (GTM, Flight Training Manual, emergency/normal
+  checklists, Boeing's feathering bulletin, and, clearly labeled, another
+  operator's study notes). Blocks marked *General background* explain a manual
+  fact with general aviation knowledge not stated in the DC-3 sources.
+  Disagreements between sources are spelled out as "A discrepancy to know".
+  Narration reads the explanations too.
 - **Narration:** Narration On/Off (remembered), Play/Pause, Replay, Transcript.
   Uses the browser's text-to-speech; changing page or switching off stops audio
   at once, and two tracks never overlap. Question pages read only the question
@@ -114,6 +122,7 @@ from the UI:
 |---|---|
 | `src/data/sources.ts` | Source documents, revisions, printed-page → PDF-page mapping |
 | `src/data/chapters/*.ts` | One file per system: lessons, pages, the chapter's questions and coverage rows |
+| `src/data/explain/*.ts` | Longer explanations per teaching page (by page ID), each with its own sources |
 | `src/data/course.ts` | Chapter order and the single question bank |
 | `src/data/sims/*.ts` | Data for animated schematics and the models behind interactive sims |
 | `src/data/figures.json`, `pagePhotos.ts` | Real manual pictures (crop list) and the pages they appear on |
@@ -143,8 +152,7 @@ See COVERAGE.md for the full list. In short:
   lights on GTM 4.3). Interactive schematics are drawn from the text and are
   marked “schematic · not to scale”.
 - No 3D models: there is no verified geometry in the source set.
-- Not yet used: the Flight Training Manual (FTM01–03), the pre-flight checklist,
-  *DC-3 Study Notes* and *DC-3 Questions*, and files over 5 MB (oral exam deck,
+- Not yet used: the pre-flight checklist, *DC-3 Questions*, and files over 5 MB (oral exam deck,
   Hamilton Standard manual, W&B document). Tail-number-specific files (N345VJ,
   N2805J, the N143D worksheet pages) are excluded by design.
 - The emergency checklist refers several procedures to a “Pilot's Handbook,

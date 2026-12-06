@@ -511,9 +511,6 @@ Every manual figure referenced by a lesson has been extracted.
 
 | File | Kind | Scope | Status | Note |
 |---|---|---|---|---|
-| FTM01.040704.pdf | manual | generic | not-yet-used | Flight Training Manual part 1. |
-| FTM02.040704.pdf | manual | generic | not-yet-used | Flight Training Manual part 2. |
-| FTM03.040704.pdf | manual | generic | not-yet-used | Flight Training Manual part 3. |
 | Pre-FlightChecklist-050221.pdf | checklist | generic | not-yet-used |  |
 | DC-3 - N345VJ Normal Checklist rev. original 1-2023.pdf | checklist | N345VJ | excluded-aircraft-specific | Superseded by rev. 1. |
 | DC-3 - N345VJ Normal Checklist rev. original 1-2023.docx | checklist | N345VJ | excluded-aircraft-specific |  |
@@ -527,10 +524,8 @@ Every manual figure referenced by a lesson has been extracted.
 | DC3 W&B.xls 09-2022.xlsx | weight-balance | unknown | excluded-aircraft-specific |  |
 | DC3 W&B Document.pdf | weight-balance | unknown | too-large | Over the 5 MB extraction limit. |
 | Aircraft Specification.pdf | reference | unknown | not-yet-used | Likely an individual aircraft’s specification; check before use. |
-| Boeing DC3 Propeller Feathering.pdf | reference | generic | not-yet-used |  |
 | Hamilton Standard Propeller Training manual.pdf | reference | generic | too-large |  |
 | dc-3-oral-exam.ppt | study | generic | too-large |  |
-| DC-3 Study Notes.pdf | study | generic | not-yet-used |  |
 | DC-3 Questions.pdf | study | generic | not-yet-used |  |
 | DC-3 FAR 61.58 documentation.pdf | paperwork | generic | not-technical |  |
 | 61.58 Letter from John Boatright.pdf | paperwork | generic | not-technical |  |
