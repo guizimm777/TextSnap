@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CHAPTERS, questionById } from '../data/course';
 import { chapterById, flatPages, narrationText } from '../lib/course';
 import { narrator } from '../lib/narration';
-import { go, href } from '../lib/route';
+import { go, href, parse } from '../lib/route';
 import { getProgress, load, save, setProgress } from '../lib/storage';
 import { choiceOrder } from '../lib/quiz';
 import TopBar from './TopBar';
@@ -59,12 +59,20 @@ export default function Course({ chapterId, pageIndex }: { chapterId: string; pa
   }, [fp.key]);
 
   const goto = (i: number) => go({ name: 'learn', chapterId: ch.id, pageIndex: i });
+  // Read the position from the URL, not from this render: two quick key presses
+  // can arrive before React has re-rendered for the first one.
+  const cur = () => {
+    const r = parse(location.hash);
+    return r.name === 'learn' && r.chapterId === ch.id ? Math.min(r.pageIndex, pages.length - 1) : idx;
+  };
   const next = () => {
+    const idx = cur();
     if (idx < pages.length - 1) goto(idx + 1);
     else if (nextCh) go({ name: 'learn', chapterId: nextCh.id, pageIndex: 0 });
     else go({ name: 'browse' });
   };
   const prev = () => {
+    const idx = cur();
     if (idx > 0) goto(idx - 1);
     else if (prevCh) go({ name: 'learn', chapterId: prevCh.id, pageIndex: flatPages(prevCh).length - 1 });
   };

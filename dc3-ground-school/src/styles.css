@@ -258,3 +258,10 @@ svg text.small { font-size: 14px; }
 .chart-grid td, .chart-grid th { text-align: center; padding: 4px 6px; }
 .chart-grid .hl-cell { background: var(--hl); color: #000; font-weight: 700; border-radius: 4px; }
 .readout { margin: 10px 0; padding: 12px 14px; border: 2px solid var(--accent); border-radius: 12px; font-size: 1.15rem; }
+
+@media (max-width: 640px) {
+  .cov thead { display: none; }
+  .cov, .cov tbody, .cov tr, .cov td { display: block; width: 100%; }
+  .cov tr { border-bottom: 2px solid var(--line); padding: 6px 0; }
+  .cov td { border: 0; padding: 3px 8px; overflow-wrap: anywhere; }
+}
