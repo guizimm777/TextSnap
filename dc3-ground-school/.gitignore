@@ -4,3 +4,4 @@ dist/
 public/sources/*
 !public/sources/README.txt
 e2e/out/
+*.tsbuildinfo
