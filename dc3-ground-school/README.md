@@ -42,7 +42,7 @@ names) and rebuild. That folder is git-ignored so the private manuals are never 
 
 - **Home:** Resume Course (returns to the exact page you left), Browse Chapters,
   Questions Only, plus the Coverage report and Sources list.
-- **Course:** one teaching point per page; “Fuel system · 3 of 29”; big
+- **Course:** one teaching point per page; “Fuel system · 3 of 50”; big
   Previous / Next buttons, ← / → keys, and a Chapter menu to jump to any item.
   Tap labels on figures to identify components; *Hide labels* and *Enlarge* on
   every figure. Step-through schematics have Play / Pause / Replay / Step, zoom
