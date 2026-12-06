@@ -9,7 +9,7 @@
   --ok: #1d7a46;
   --no: #b3261e;
   --amber: #c77700;
-  --hl: #f2c14e;
+  --hl: #bcd8f4;
   --fuel: #2b7bd6;
   --radius: 14px;
   --tap: 56px;
@@ -289,3 +289,8 @@ svg text.small { font-size: 14px; }
 .chapter-intro,.chapter-end{display:flex;flex-direction:column;gap:6px;margin:0 16px 12px;padding:12px 14px;border-radius:10px;background:var(--panel,#1c2733);border:1px solid rgba(255,255,255,.12)}
 .chapter-end .pager-btn{align-self:flex-start}
 .chapter-intro .muted{opacity:.7}
+
+.drawing .d-tank{fill:url(#gTank);stroke:var(--fuel);stroke-width:2}
+.drawing .d-tank.aux{filter:saturate(.8) brightness(.95)}
+.drawing .d-body{fill:url(#gMetal);stroke:#55606b;stroke-width:2}
+.drawing .d-zone{stroke-width:2;rx:12}

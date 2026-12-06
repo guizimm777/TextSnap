@@ -7,9 +7,34 @@ type D = FC<{ highlight?: string | null }>;
 
 const hl = (on: boolean) => (on ? 'var(--hl)' : undefined);
 
+const Defs = () => (
+  <defs>
+    <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#cfd6dd" /><stop offset=".5" stopColor="#9aa5af" /><stop offset="1" stopColor="#6f7a85" />
+    </linearGradient>
+    <linearGradient id="gTank" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#bcd8f4" stopOpacity=".95" /><stop offset="1" stopColor="#7fb2e8" stopOpacity=".95" />
+    </linearGradient>
+    <radialGradient id="gProp" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stopColor="#fff" stopOpacity=".0" /><stop offset="1" stopColor="#9fb4c8" stopOpacity=".28" />
+    </radialGradient>
+    <filter id="dShadow" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="4" stdDeviation="5" floodOpacity=".35" /></filter>
+  </defs>
+);
+
 const FuelTanksPlan: D = ({ highlight }) => (
   <svg viewBox="0 0 1000 600" className="drawing" role="img" aria-label="Plan view of the wing center section with four fuel tanks">
+    <Defs />
     <text x="500" y="40" textAnchor="middle" className="d-note">FORWARD ↑</text>
+    {/* outer wing panels, tapered, and tail surfaces (decorative; not to scale) */}
+    <g filter="url(#dShadow)" opacity=".9">
+      <path d="M80 170 L8 205 L8 455 L80 490 Z" fill="url(#gMetal)" stroke="#55606b" />
+      <path d="M920 170 L992 205 L992 455 L920 490 Z" fill="url(#gMetal)" stroke="#55606b" />
+      <path d="M440 520 L330 560 L330 590 L440 580 Z M560 520 L670 560 L670 590 L560 580 Z" fill="url(#gMetal)" stroke="#55606b" />
+    </g>
+    {/* propeller discs */}
+    <ellipse cx="185" cy="66" rx="62" ry="10" fill="url(#gProp)" stroke="#7d8a97" strokeDasharray="4 4" />
+    <ellipse cx="815" cy="66" rx="62" ry="10" fill="url(#gProp)" stroke="#7d8a97" strokeDasharray="4 4" />
     {/* wing center section */}
     <rect x="80" y="170" width="840" height="320" rx="20" className="d-struct" />
     {/* fuselage */}
