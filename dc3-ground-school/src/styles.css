@@ -244,3 +244,12 @@ svg text.small { font-size: 14px; }
 @media (min-width: 1100px) {
   .page { max-width: 960px; }
 }
+.step-status { fill: var(--accent); font-weight: 700; }
+.bus { fill: var(--line); stroke: var(--muted); stroke-width: 2; }
+.bus.live { fill: #f2d16b; stroke: var(--amber); }
+.bus-t { font-size: 15px; font-weight: 800; }
+.warn-panel { display: flex; gap: 12px; flex-wrap: wrap; }
+.lamp { flex: 1 1 200px; padding: 14px; border-radius: 12px; border: 2px solid var(--line); text-align: center; font-size: 0.85rem; background: var(--bg); }
+.lamp b { font-size: 1.2rem; }
+.lamp.amber-on { background: #ffb000; color: #000; border-color: var(--amber); }
+.lamp.horn-on { background: var(--no); color: #fff; border-color: var(--no); }

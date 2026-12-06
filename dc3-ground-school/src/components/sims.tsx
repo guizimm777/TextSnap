@@ -4,6 +4,8 @@ import {
   type FuelState, type Pos, type Side, type Tank,
 } from '../data/sims/fuelModel';
 import SourceLink from './SourceLink';
+import ElecSim from './ElecSim';
+import GearWarnSim from './GearWarnSim';
 
 const TANK_X: Record<Tank, number> = { LA: 120, LM: 310, RM: 690, RA: 880 };
 const SEL_X: Record<Side, number> = { L: 300, R: 700 };
@@ -78,7 +80,7 @@ function Readout({ s }: { s: FuelState }) {
           <div key={side} className="fd-r">
             <strong>{side === 'L' ? 'Left' : 'Right'} engine</strong>
             <span data-testid={`feed-${side}`}>Feeding from: {e.tank ? TANK_NAME[e.tank] : 'OFF'}{e.tank && s.empty[e.tank] ? ' (empty)' : ''}</span>
-            <span>Fuel pressure: {e.pressure === 'normal' ? 'normal, 14–16 psi' : e.pressure === 'fluctuating' ? 'fluctuating, dropping' : 'LOW (below 10 psi)'}</span>
+            <span>Fuel pressure: {e.pressure === 'normal' ? 'normal, 14–16 psi' : e.pressure === 'fluctuating' ? 'fluctuating, dropping' : 'LOW (warning light threshold)'}</span>
             <span className={e.warningLight ? 'amber' : ''}>Fuel pressure light: {e.warningLight ? 'ON' : 'off'}</span>
             <span>Pressure from: {e.via}</span>
             {s.mixture && <span>Mixture: {s.mixture[side]}</span>}
@@ -179,5 +181,5 @@ const FuelRunDry: FC = () => {
   );
 };
 
-export const SIMS: Record<string, FC> = { fuelFlow: FuelFlow, fuelRunDry: FuelRunDry };
+export const SIMS: Record<string, FC> = { fuelFlow: FuelFlow, fuelRunDry: FuelRunDry, electricalBus: ElecSim, gearWarning: GearWarnSim };
 export function registerSim(name: string, c: FC) { SIMS[name] = c; }

@@ -55,7 +55,50 @@ const CockpitZones: D = ({ highlight }) => {
   );
 };
 
+
+const PedestalZones: D = ({ highlight }) => {
+  const z = (id: string, x: number, y: number, w: number, h: number, t: string) => (
+    <g key={id}>
+      <rect x={x} y={y} width={w} height={h} rx="10" className="d-zone" fill={hl(highlight === id)} />
+      <text x={x + w / 2} y={y + 24} textAnchor="middle" className="d-note">{t}</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 1000 600" className="drawing" role="img" aria-label="Control pedestal zone map, seen from behind the pilots">
+      <text x="500" y="30" textAnchor="middle" className="d-note">FORWARD ↑ · Captain left, First Officer right</text>
+      {z('top', 380, 60, 240, 230, 'Pedestal (throttle quadrant)')}
+      {z('lside', 180, 80, 180, 210, 'Left side of pedestal')}
+      {z('rside', 640, 80, 180, 210, 'Right side of pedestal')}
+      {z('lower', 300, 320, 400, 200, 'Lower panel of pedestal')}
+      <line x1="500" y1="330" x2="500" y2="510" className="d-spar" />
+      <text x="400" y="545" textAnchor="middle" className="d-note">left half</text>
+      <text x="600" y="545" textAnchor="middle" className="d-note">right half</text>
+      <text x="500" y="590" textAnchor="middle" className="d-note">zone map · not a panel drawing</text>
+    </svg>
+  );
+};
+
+
+const AnnunciatorZones: D = ({ highlight }) => {
+  const z = (id: string, x: number, y: number, w: number, h: number, t: string) => (
+    <g key={id}>
+      <rect x={x} y={y} width={w} height={h} rx="12" className="d-zone" fill={hl(highlight === id)} />
+      <text x={x + w / 2} y={y + 26} textAnchor="middle" className="d-note">{t}</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 1000 600" className="drawing" role="img" aria-label="Where the twelve warning lamps are">
+      {z('ovh', 330, 30, 340, 150, 'Overhead panel (near ignition master)')}
+      {z('cap', 40, 240, 420, 320, 'Captain’s lower sub panel')}
+      {z('fo', 540, 240, 420, 320, 'First Officer’s lower sub panel')}
+      <text x="500" y="590" textAnchor="middle" className="d-note">zone map · lamp positions within each panel are not stated in the text</text>
+    </svg>
+  );
+};
+
 export const DRAWINGS: Record<string, D> = {
+  annunciatorZones: AnnunciatorZones,
+  pedestalZones: PedestalZones,
   fuelTanksPlan: FuelTanksPlan,
   cockpitZones: CockpitZones,
 };

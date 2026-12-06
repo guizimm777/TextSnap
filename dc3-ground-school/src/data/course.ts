@@ -1,14 +1,39 @@
 // The course: chapter order and the single question bank used by both the
-// chapter knowledge checks and Questions Only.
-import type { Chapter, Question } from '../types';
+// chapter knowledge checks and Questions Only. Chapters are numbered in the
+// order listed here.
+import type { Chapter, CoverageItem, Question } from '../types';
 import { addCoverage } from './coverage';
+import { generalChapter, generalQuestions, generalCoverage } from './chapters/general';
 import { fuelChapter, fuelQuestions, fuelCoverage } from './chapters/fuel';
+import { enginesChapter, oilChapter, enginesQuestions, oilQuestions, enginesCoverage } from './chapters/engines';
+import { propellerChapter, propellerQuestions, propellerCoverage } from './chapters/propeller';
+import { electricalChapter, electricalQuestions, electricalCoverage } from './chapters/electrical';
+import { hydraulicsChapter, hydraulicsQuestions, hydraulicsCoverage } from './chapters/hydraulics';
+import { gearChapter, gearQuestions, gearCoverage } from './chapters/gear';
+import { controlsChapter, controlsQuestions, controlsCoverage } from './chapters/controls';
+import { warningChapter, fireChapter, warningQuestions, fireQuestions, warningCoverage, fireCoverage } from './chapters/warning';
+import { iceChapter, iceQuestions, iceCoverage } from './chapters/ice';
 
-export const CHAPTERS: Chapter[] = [fuelChapter].sort((a, b) => a.number - b.number);
+const parts: { chapters: Chapter[]; questions: Question[]; coverage: CoverageItem[] }[] = [
+  { chapters: [generalChapter], questions: generalQuestions, coverage: generalCoverage },
+  { chapters: [enginesChapter, oilChapter], questions: [...enginesQuestions, ...oilQuestions], coverage: enginesCoverage },
+  { chapters: [propellerChapter], questions: propellerQuestions, coverage: propellerCoverage },
+  { chapters: [fuelChapter], questions: fuelQuestions, coverage: fuelCoverage },
+  { chapters: [electricalChapter], questions: electricalQuestions, coverage: electricalCoverage },
+  { chapters: [hydraulicsChapter], questions: hydraulicsQuestions, coverage: hydraulicsCoverage },
+  { chapters: [gearChapter], questions: gearQuestions, coverage: gearCoverage },
+  { chapters: [controlsChapter], questions: controlsQuestions, coverage: controlsCoverage },
+  { chapters: [warningChapter], questions: warningQuestions, coverage: warningCoverage },
+  { chapters: [fireChapter], questions: fireQuestions, coverage: fireCoverage },
+  { chapters: [iceChapter], questions: iceQuestions, coverage: iceCoverage },
+];
 
-export const QUESTIONS: Question[] = [...fuelQuestions];
+export const CHAPTERS: Chapter[] = parts.flatMap((p) => p.chapters);
+CHAPTERS.forEach((c, i) => (c.number = i + 1));
 
-addCoverage([...fuelCoverage]);
+export const QUESTIONS: Question[] = parts.flatMap((p) => p.questions);
+
+addCoverage(parts.flatMap((p) => p.coverage));
 
 const byId = new Map(QUESTIONS.map((q) => [q.id, q]));
 export const questionById = (id: string) => byId.get(id);

@@ -4,6 +4,8 @@ import { SourceList } from './SourceLink';
 import SourceLink from './SourceLink';
 import { SIMS } from './sims';
 import { VARIANTS } from '../data/variants';
+import StepSchematic from './StepSchematic';
+import { STEP_SCHEMATICS } from '../data/sims/stepSchematic';
 
 export default function TeachPage({ page }: { page: Extract<Page, { type: 'teach' }> }) {
   const Sim = page.sim ? SIMS[page.sim] : null;
@@ -31,6 +33,7 @@ export default function TeachPage({ page }: { page: Extract<Page, { type: 'teach
       )}
       {page.figure && <Figure f={page.figure} />}
       {Sim && <Sim />}
+      {!Sim && page.sim && STEP_SCHEMATICS[page.sim] && <StepSchematic id={page.sim} />}
       {page.review && (
         <div className="review" data-testid="review-note">
           <strong>Needs instructor review:</strong> {page.review}

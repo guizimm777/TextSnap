@@ -3,6 +3,8 @@ import { CHAPTERS, QUESTIONS, questionById } from '../data/course';
 import { sourceById, pdfIndex } from '../data/sources';
 import { VARIANTS } from '../data/variants';
 import type { SourceRef } from '../types';
+import { STEP_SCHEMATICS } from '../data/sims/stepSchematic';
+const CUSTOM_SIMS = ['fuelFlow', 'fuelRunDry', 'electricalBus', 'gearWarning'];
 
 export function validateContent(): string[] {
   const errors: string[] = [];
@@ -42,6 +44,7 @@ export function validateContent(): string[] {
           p.facts?.forEach((f) => refOk(f.source, p.id));
           if (p.figure?.kind === 'schematic') p.figure.hotspots.forEach((h) => refOk(h.source, p.id));
           if (p.figure?.kind === 'manual-figure') refOk(p.figure.source, p.id);
+          if (p.sim && !CUSTOM_SIMS.includes(p.sim) && !STEP_SCHEMATICS[p.sim]) errors.push(`${p.id}: unknown sim ${p.sim}`);
         }
       }
   }
