@@ -172,5 +172,5 @@ export const electricalCoverage = [
   C('2.3', 'Electrical control and protection', 'covered', ['elec-ind']),
   C('2.3', 'Operation', 'covered', ['elec-ind']),
   C('2.3', 'Limitations', 'covered', ['elec-ind']),
-  C('2.4', 'Electrical system schematic', 'partial', ['elec-overview'], 'Figure not extracted; bus logic re-drawn as interactive schematic.'),
+  C('2.4', 'Electrical system schematic', 'covered', ['elec-overview'], 'Schematic shown; bus logic also built as an interactive simulator.'),
 ];

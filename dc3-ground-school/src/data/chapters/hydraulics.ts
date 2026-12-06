@@ -205,6 +205,6 @@ export const hydraulicsCoverage = [
   C('13.3', 'Cowl flaps', 'needs-review', ['hyd-units'], 'Shutdown position conflicts with GTM 6.4.'),
   C('13.4', 'Emergency hand pump use', 'covered', ['hyd-units']),
   C('13.4', 'Limitations', 'covered', ['hyd-units']),
-  C('13.5', 'Hydraulic system schematic', 'partial', ['hyd-overview'], 'Figure not extracted; sources re-drawn as step schematic.'),
-  C('13.6', 'Hydraulic system diagram', 'partial', ['hyd-overview'], 'Figure not extracted.'),
+  C('13.5', 'Hydraulic system schematic', 'covered', ['hyd-overview'], 'Schematic shown; pressure sources also built as a step schematic.'),
+  C('13.6', 'Hydraulic system diagram', 'covered', ['hyd-overview'], 'Diagram shown.'),
 ];

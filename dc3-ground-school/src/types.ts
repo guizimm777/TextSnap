@@ -50,7 +50,10 @@ export interface ManualFigure {
   id: string;
   caption: string; // caption as printed
   source: SourceRef;
-  status: 'missing-extract';
+  /** 'extracted': the picture(s) are listed in data/figures.json and produced by `npm run figures`. */
+  status: 'missing-extract' | 'extracted';
+  /** Ids in data/figures.json, first one shown large. */
+  images?: string[];
 }
 
 export type Figure = SchematicFigure | ManualFigure;

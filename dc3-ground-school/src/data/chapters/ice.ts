@@ -230,7 +230,7 @@ export const iceCoverage = [
   C('10.3', 'Operation: when to activate boots (¼ in.)', 'needs-review', ['ice-boots'], 'Text says “more than ¼ inch” in one sentence and “at least ¼ inch” in the next. The course teaches both as written; an instructor should confirm the operator’s rule.'),
   C('10.3', 'Operation: defrost, pitot heat amperage', 'covered', ['ice-defrost-pitot']),
   C('10.3', 'Limitations: carb heat AUTO RICH; pitot heat on ground', 'covered', ['ice-carb', 'ice-defrost-pitot']),
-  C('10.4', 'Diagram: Wing and Empennage De-Icing System', 'partial', ['ice-boots'], 'Diagram not extracted (image only). The course uses a labeled schematic of the documented order; the manual figure is recorded as a missing asset.'),
+  C('10.4', 'Diagram: Wing and Empennage De-Icing System', 'covered', ['ice-boots'], 'Diagram shown; the cycle order is also animated as a schematic.'),
   cov('GTM-09')('9.2', 'Pneumatics: used solely for wing and empennage de-icing', 'covered', ['ice-boots']),
   cov('GTM-12')('12.2', 'Pressurization: the DC-3 is unpressurized', 'covered', ['ice-defrost-pitot']),
 ];

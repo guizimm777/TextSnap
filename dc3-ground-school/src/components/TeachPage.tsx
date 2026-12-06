@@ -1,5 +1,6 @@
 import type { Page } from '../types';
-import Figure from './Figure';
+import Figure, { PagePhotos } from './Figure';
+import { PAGE_PHOTOS } from '../data/pagePhotos';
 import { SourceList } from './SourceLink';
 import SourceLink from './SourceLink';
 import { SIMS } from './sims';
@@ -9,6 +10,9 @@ import { STEP_SCHEMATICS } from '../data/sims/stepSchematic';
 
 export default function TeachPage({ page }: { page: Extract<Page, { type: 'teach' }> }) {
   const Sim = page.sim ? SIMS[page.sim] : null;
+  const photos = PAGE_PHOTOS[page.id];
+  // a manual-figure placeholder is replaced by the real pictures when the page has them
+  const showFigure = page.figure && !(photos && page.figure.kind === 'manual-figure');
   return (
     <article className="teach">
       <h1>{page.title}</h1>
@@ -17,6 +21,7 @@ export default function TeachPage({ page }: { page: Extract<Page, { type: 'teach
       {page.bullets && (
         <ul className="bullets">{page.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul>
       )}
+      {photos && <PagePhotos pageId={page.id} ids={photos} />}
       {page.caution && <div className="caution"><strong>CAUTION</strong> {page.caution}</div>}
       {page.facts && (
         <table className="facts">
@@ -31,7 +36,7 @@ export default function TeachPage({ page }: { page: Extract<Page, { type: 'teach
           </tbody>
         </table>
       )}
-      {page.figure && <Figure f={page.figure} />}
+      {showFigure && page.figure && <Figure f={page.figure} />}
       {Sim && <Sim />}
       {!Sim && page.sim && STEP_SCHEMATICS[page.sim] && <StepSchematic id={page.sim} />}
       {page.review && (

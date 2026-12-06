@@ -38,6 +38,24 @@ printed page shown on the link. To have links jump straight to the exact PDF pag
 copy the PDFs from `/DC-3 Training Materials` into `public/sources/` (same file
 names) and rebuild. That folder is git-ignored so the private manuals are never committed.
 
+### Real photos and diagrams from the manual
+
+Lessons show 55 real photos and diagrams cut from the GTM pages: the engine, cowl
+flaps, exhaust, oil system, fuel strainer, selector placard, gauges, the numbered
+control pedestal, and the electrical, hydraulic, feathering, de-ice, heater, fire
+detection, vacuum and radio power diagrams. Tap a picture to enlarge and zoom it.
+The repository is public and the manuals are private, so the images are **not
+committed**. Generate them on your machine once the PDFs are in `public/sources/`:
+
+```bash
+pip install pymupdf
+npm run figures      # writes public/figures/*.jpg (git-ignored), then rebuild
+```
+
+`src/data/figures.json` lists each picture's PDF, page and crop rectangle;
+`src/data/pagePhotos.ts` says which lesson page shows which pictures. Without the
+extracted files, each page shows a card linking to the printed figure instead.
+
 ## Use it
 
 - **Home:** Resume Course (returns to the exact page you left), Browse Chapters,
@@ -98,6 +116,7 @@ from the UI:
 | `src/data/chapters/*.ts` | One file per system: lessons, pages, the chapter's questions and coverage rows |
 | `src/data/course.ts` | Chapter order and the single question bank |
 | `src/data/sims/*.ts` | Data for animated schematics and the models behind interactive sims |
+| `src/data/figures.json`, `pagePhotos.ts` | Real manual pictures (crop list) and the pages they appear on |
 | `src/data/inventory.ts`, `media.ts`, `variants.ts` | Dropbox inventory, missing assets, aircraft configurations |
 | `src/components/` | UI only |
 | `src/lib/` | Progress storage, quiz engine, narration, validation |
@@ -119,10 +138,10 @@ on the page and listed in the coverage report). Then run `npm test` and
 
 See COVERAGE.md for the full list. In short:
 
-- Manual figures, photos and diagrams were not extracted: the build environment
-  could read the PDFs' text through the Dropbox connector but could not download
-  the files. Lessons show labeled schematics built from the text (each marked
-  “schematic · not physical layout”) and a link to the printed figure.
+- Manual pictures are generated locally (`npm run figures`), not committed.
+  Some GTM captions have no picture in the PDF (cargo door, gear and fire warning
+  lights on GTM 4.3). Interactive schematics are drawn from the text and are
+  marked “schematic · not to scale”.
 - No 3D models: there is no verified geometry in the source set.
 - Not yet used: the Flight Training Manual (FTM01–03), the pre-flight checklist,
   *DC-3 Study Notes* and *DC-3 Questions*, and files over 5 MB (oral exam deck,

@@ -234,6 +234,6 @@ export const environmentalCoverage = [
   C('11.3', 'Operation: cockpit and cabin heat', 'covered', ['env-air']),
   C('11.4', 'Spill valve, heat-defrost, blowers, heater fuel pressure', 'covered', ['env-heater', 'env-air']),
   C('11.4', 'Limitations: cycling 138 °C; ram air 74/52 kt', 'covered', ['env-heater']),
-  C('11.4', 'Diagram: Heating and Cooling System', 'partial', [], 'Image only; not extracted. Recorded as a missing asset.'),
-  C('11.5', 'Diagram: Janitrol Heater Electrical System', 'partial', ['env-heater'], 'Image only; logic schematic built from text instead.'),
+  C('11.4', 'Diagram: Heating and Cooling System', 'covered', ['env-heater', 'env-air'], 'Diagram shown.'),
+  C('11.5', 'Diagram: Janitrol Heater Electrical System', 'covered', ['env-heater'], 'Diagram shown; protection logic also built as a step schematic.'),
 ];

@@ -3,6 +3,8 @@
 import { writeFileSync } from 'node:fs';
 import { CHAPTERS, QUESTIONS } from '../src/data/course';
 import { COVERAGE } from '../src/data/coverage';
+import { FIGURES, imageRef } from '../src/data/figures';
+import { PAGE_PHOTOS } from '../src/data/pagePhotos';
 import { MISSING_ASSETS } from '../src/data/media';
 import { INVENTORY } from '../src/data/inventory';
 import { SOURCES, pdfIndex } from '../src/data/sources';
@@ -68,9 +70,20 @@ w('## Missing assets');
 w();
 for (const a of MISSING_ASSETS) w(`- **${a.what}** ${a.reason} *Used instead:* ${a.usedInstead}`);
 w();
-w('Manual figures referenced by lessons but not extracted (each page links to the source page instead):');
+w('Real photos and diagrams from the GTM (listed in `src/data/figures.json`, extracted locally with `npm run figures`, never committed because the manuals are private):');
 w();
-for (const { c, p } of teach.filter((x) => x.p.figure?.kind === 'manual-figure')) {
+w('| Picture | Kind | Source | Shown on |');
+w('|---|---|---|---|');
+for (const f of Object.values(FIGURES)) {
+  const on = teach.filter((x) => PAGE_PHOTOS[x.p.id]?.includes(f.id)).map((x) => x.p.id);
+  const r = imageRef(f);
+  w(`| ${esc(f.caption)} | ${f.kind} | ${r.doc} ${r.page} | ${on.join(', ') || '—'} |`);
+}
+w();
+const stillMissing = teach.filter((x) => x.p.figure?.kind === 'manual-figure' && !PAGE_PHOTOS[x.p.id]);
+w(stillMissing.length ? 'Manual figures referenced by lessons but not extracted (each page links to the source page instead):' : 'Every manual figure referenced by a lesson has been extracted.');
+w();
+for (const { c, p } of stillMissing) {
   const f = p.figure as Extract<NonNullable<typeof p.figure>, { kind: 'manual-figure' }>;
   w(`- ${f.source.doc} ${f.source.page}: “${f.caption}” (${c.title} → ${p.title})`);
 }

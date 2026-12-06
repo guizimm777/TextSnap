@@ -1,0 +1,662 @@
+{
+ "gtm01-strut": {
+  "pdf": "GTM-01-050130-Aircraft-Gen.pdf",
+  "page": 2,
+  "rect": [
+   399.1,
+   345.4,
+   487.2,
+   432.5
+  ],
+  "kind": "photo",
+  "caption": "Main landing gear strut"
+ },
+ "gtm01-tailwheel": {
+  "pdf": "GTM-01-050130-Aircraft-Gen.pdf",
+  "page": 2,
+  "rect": [
+   389.0,
+   490.1,
+   497.3,
+   571.0
+  ],
+  "kind": "photo",
+  "caption": "Tail wheel strut"
+ },
+ "gtm01-side": {
+  "pdf": "GTM-01-050130-Aircraft-Gen.pdf",
+  "page": 5,
+  "rect": [
+   49.0,
+   252.2,
+   589.0,
+   443.5
+  ],
+  "kind": "diagram",
+  "caption": "DC-3 side profile"
+ },
+ "gtm01-front": {
+  "pdf": "GTM-01-050130-Aircraft-Gen.pdf",
+  "page": 6,
+  "rect": [
+   70.3,
+   271.9,
+   521.0,
+   398.6
+  ],
+  "kind": "diagram",
+  "caption": "DC-3 front profile"
+ },
+ "gtm01-turn": {
+  "pdf": "GTM-01-050130-Aircraft-Gen.pdf",
+  "page": 7,
+  "rect": [
+   46.8,
+   85.7,
+   523.0,
+   712.3
+  ],
+  "kind": "diagram",
+  "caption": "Turning radius diagram"
+ },
+ "gtm01-cargo": {
+  "pdf": "GTM-01-050130-Aircraft-Gen.pdf",
+  "page": 8,
+  "rect": [
+   50.4,
+   209.3,
+   554.2,
+   594.5
+  ],
+  "kind": "diagram",
+  "caption": "Cargo compartment sections"
+ },
+ "gtm02-batsw": {
+  "pdf": "GTM-02-050130-Electrical.pdf",
+  "page": 2,
+  "rect": [
+   140.6,
+   382.8,
+   205.7,
+   473.8
+  ],
+  "kind": "photo",
+  "caption": "Battery switch"
+ },
+ "gtm02-volt": {
+  "pdf": "GTM-02-050130-Electrical.pdf",
+  "page": 3,
+  "rect": [
+   131.0,
+   79.9,
+   215.0,
+   163.9
+  ],
+  "kind": "photo",
+  "caption": "Voltmeter"
+ },
+ "gtm02-amps": {
+  "pdf": "GTM-02-050130-Electrical.pdf",
+  "page": 3,
+  "rect": [
+   101.0,
+   233.0,
+   245.0,
+   310.6
+  ],
+  "kind": "photo",
+  "caption": "Ammeters"
+ },
+ "gtm02-elec": {
+  "pdf": "GTM-02-050130-Electrical.pdf",
+  "page": 4,
+  "rect": [
+   72.0,
+   79.7,
+   575.8,
+   652.6
+  ],
+  "kind": "diagram",
+  "caption": "DC-3 electrical system"
+ },
+ "gtm04-lowoil": {
+  "pdf": "GTM-04-050130-Warning-Sys.pdf",
+  "page": 3,
+  "rect": [
+   262.1,
+   364.3,
+   349.9,
+   437.3
+  ],
+  "kind": "photo",
+  "caption": "Low oil quantity light"
+ },
+ "gtm05-maindrain": {
+  "pdf": "GTM-05-050130-Fuel-System.pdf",
+  "page": 2,
+  "rect": [
+   58.3,
+   417.8,
+   148.3,
+   485.0
+  ],
+  "kind": "photo",
+  "caption": "Main tank drain"
+ },
+ "gtm05-auxdrain": {
+  "pdf": "GTM-05-050130-Fuel-System.pdf",
+  "page": 2,
+  "rect": [
+   184.3,
+   417.6,
+   274.3,
+   485.0
+  ],
+  "kind": "photo",
+  "caption": "Aux tank drain"
+ },
+ "gtm05-selector": {
+  "pdf": "GTM-05-050130-Fuel-System.pdf",
+  "page": 2,
+  "rect": [
+   398.4,
+   103.4,
+   487.9,
+   205.7
+  ],
+  "kind": "photo",
+  "caption": "Fuel selector valve"
+ },
+ "gtm05-strainer": {
+  "pdf": "GTM-05-050130-Fuel-System.pdf",
+  "page": 2,
+  "rect": [
+   403.9,
+   298.1,
+   482.2,
+   405.4
+  ],
+  "kind": "photo",
+  "caption": "Right C-3 fuel strainer"
+ },
+ "gtm05-qty": {
+  "pdf": "GTM-05-050130-Fuel-System.pdf",
+  "page": 3,
+  "rect": [
+   134.6,
+   368.9,
+   211.4,
+   489.1
+  ],
+  "kind": "photo",
+  "caption": "Fuel quantity indicator"
+ },
+ "gtm05-press": {
+  "pdf": "GTM-05-050130-Fuel-System.pdf",
+  "page": 3,
+  "rect": [
+   407.0,
+   279.4,
+   479.0,
+   351.1
+  ],
+  "kind": "photo",
+  "caption": "Fuel pressure gauge"
+ },
+ "gtm05-placard": {
+  "pdf": "GTM-05-050130-Fuel-System.pdf",
+  "page": 5,
+  "rect": [
+   58.3,
+   172.1,
+   561.8,
+   476.9
+  ],
+  "kind": "diagram",
+  "caption": "DC-3 fuel tank selector"
+ },
+ "gtm05-system": {
+  "pdf": "GTM-05-050130-Fuel-System.pdf",
+  "page": 6,
+  "rect": [
+   86.4,
+   206.4,
+   529.9,
+   547.2
+  ],
+  "kind": "diagram",
+  "caption": "Fuel system diagram"
+ },
+ "gtm06-engine": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 2,
+  "rect": [
+   124.6,
+   139.2,
+   221.5,
+   211.4
+  ],
+  "kind": "photo",
+  "caption": "Pratt & Whitney 1830-92"
+ },
+ "gtm06-cowl": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 3,
+  "rect": [
+   328.3,
+   321.8,
+   427.4,
+   396.0
+  ],
+  "kind": "photo",
+  "caption": "Cowl flaps"
+ },
+ "gtm06-cowlact": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 3,
+  "rect": [
+   461.5,
+   319.9,
+   537.1,
+   396.0
+  ],
+  "kind": "photo",
+  "caption": "Cowl flap actuator"
+ },
+ "gtm06-exhstack": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 3,
+  "rect": [
+   463.0,
+   121.0,
+   544.3,
+   181.7
+  ],
+  "kind": "photo",
+  "caption": "Exhaust stack"
+ },
+ "gtm06-exhman": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 3,
+  "rect": [
+   335.0,
+   103.4,
+   411.8,
+   193.0
+  ],
+  "kind": "photo",
+  "caption": "Exhaust manifold"
+ },
+ "gtm06-cht": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 4,
+  "rect": [
+   407.0,
+   137.5,
+   479.0,
+   220.8
+  ],
+  "kind": "photo",
+  "caption": "Cylinder head temperature gauge"
+ },
+ "gtm06-rhd": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 4,
+  "rect": [
+   131.3,
+   442.3,
+   215.0,
+   505.2
+  ],
+  "kind": "photo",
+  "caption": "Residual heat door scoop"
+ },
+ "gtm06-oiltank": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 4,
+  "rect": [
+   392.4,
+   451.2,
+   493.9,
+   526.8
+  ],
+  "kind": "photo",
+  "caption": "Engine oil tank"
+ },
+ "gtm06-cowlctl": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 4,
+  "rect": [
+   127.2,
+   103.0,
+   219.1,
+   200.9
+  ],
+  "kind": "photo",
+  "caption": "Cowl flap controls"
+ },
+ "gtm06-oilcooler": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 5,
+  "rect": [
+   136.6,
+   508.3,
+   209.8,
+   589.2
+  ],
+  "kind": "photo",
+  "caption": "Oil cooler"
+ },
+ "gtm06-oilcheck": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 5,
+  "rect": [
+   133.7,
+   351.1,
+   212.4,
+   416.2
+  ],
+  "kind": "photo",
+  "caption": "Oil quantity check"
+ },
+ "gtm06-oilsov": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 5,
+  "rect": [
+   356.4,
+   103.0,
+   529.9,
+   186.0
+  ],
+  "kind": "photo",
+  "caption": "Oil shutoff valve"
+ },
+ "gtm06-shutoffs": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 5,
+  "rect": [
+   400.6,
+   266.4,
+   485.8,
+   397.4
+  ],
+  "kind": "photo",
+  "caption": "Oil & hydraulic shutoff handles"
+ },
+ "gtm06-oilpress": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 5,
+  "rect": [
+   398.6,
+   524.4,
+   487.7,
+   590.9
+  ],
+  "kind": "photo",
+  "caption": "Oil pressure gauge"
+ },
+ "gtm06-filler": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 5,
+  "rect": [
+   128.6,
+   103.0,
+   217.7,
+   178.6
+  ],
+  "kind": "photo",
+  "caption": "Oil filler neck"
+ },
+ "gtm06-oiltemp": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 6,
+  "rect": [
+   139.2,
+   281.5,
+   206.9,
+   351.6
+  ],
+  "kind": "photo",
+  "caption": "Oil temperature indicator"
+ },
+ "gtm06-lowoil": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 6,
+  "rect": [
+   129.1,
+   455.0,
+   217.0,
+   528.0
+  ],
+  "kind": "photo",
+  "caption": "Low oil quantity warning light and prop feather button"
+ },
+ "gtm06-pedestal": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 9,
+  "rect": [
+   187.9,
+   137.5,
+   437.0,
+   614.9
+  ],
+  "kind": "photo",
+  "caption": "Control pedestal (numbered)"
+ },
+ "gtm06-oilsys": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 10,
+  "rect": [
+   62.9,
+   194.9,
+   561.8,
+   501.8
+  ],
+  "kind": "diagram",
+  "caption": "DC-3 oil system"
+ },
+ "gtm06-oildiag": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 11,
+  "rect": [
+   58.3,
+   172.1,
+   562.3,
+   539.3
+  ],
+  "kind": "diagram",
+  "caption": "Oil system diagram"
+ },
+ "gtm06-carb": {
+  "pdf": "GTM-06-050221-Powerplant.pdf",
+  "page": 12,
+  "rect": [
+   58.6,
+   183.6,
+   562.1,
+   530.4
+  ],
+  "kind": "diagram",
+  "caption": "DC-3 carburetor"
+ },
+ "gtm07-feather": {
+  "pdf": "GTM-07-050130-Propeller.pdf",
+  "page": 3,
+  "rect": [
+   77.5,
+   104.4,
+   527.3,
+   626.6
+  ],
+  "kind": "diagram",
+  "caption": "Propeller feathering"
+ },
+ "gtm07-feathelec": {
+  "pdf": "GTM-07-050130-Propeller.pdf",
+  "page": 4,
+  "rect": [
+   95.3,
+   209.0,
+   509.5,
+   493.2
+  ],
+  "kind": "diagram",
+  "caption": "Feather system electrical schematic"
+ },
+ "gtm07-unfeather": {
+  "pdf": "GTM-07-050130-Propeller.pdf",
+  "page": 5,
+  "rect": [
+   71.3,
+   110.6,
+   533.3,
+   638.6
+  ],
+  "kind": "diagram",
+  "caption": "Propeller unfeathering"
+ },
+ "gtm10-deice": {
+  "pdf": "GTM-10-050130_IceRain.pdf",
+  "page": 4,
+  "rect": [
+   54.2,
+   126.0,
+   557.5,
+   663.1
+  ],
+  "kind": "diagram",
+  "caption": "Wing and empennage de-icing system"
+ },
+ "gtm11-heaterelec": {
+  "pdf": "GTM-11-050130-environmental.pdf",
+  "page": 5,
+  "rect": [
+   93.6,
+   230.4,
+   520.6,
+   521.5
+  ],
+  "kind": "diagram",
+  "caption": "Janitrol heater electrical system"
+ },
+ "gtm13-schem": {
+  "pdf": "GTM-13-050130-Hydraulics.pdf",
+  "page": 5,
+  "rect": [
+   96.7,
+   91.4,
+   523.9,
+   623.3
+  ],
+  "kind": "diagram",
+  "caption": "Hydraulic system schematic"
+ },
+ "gtm13-diag": {
+  "pdf": "GTM-13-050130-Hydraulics.pdf",
+  "page": 6,
+  "rect": [
+   79.4,
+   91.4,
+   541.0,
+   660.7
+  ],
+  "kind": "diagram",
+  "caption": "Hydraulic system diagram"
+ },
+ "gtm14-latch": {
+  "pdf": "GTM-14-050130-LGearBrakes.pdf",
+  "page": 5,
+  "rect": [
+   54.0,
+   79.9,
+   558.0,
+   716.9
+  ],
+  "kind": "diagram",
+  "caption": "Landing gear latch lever operation"
+ },
+ "gtm14-safety": {
+  "pdf": "GTM-14-050130-LGearBrakes.pdf",
+  "page": 6,
+  "rect": [
+   66.0,
+   206.4,
+   546.0,
+   555.4
+  ],
+  "kind": "diagram",
+  "caption": "Landing gear safety latch"
+ },
+ "gtm14-pin": {
+  "pdf": "GTM-14-050130-LGearBrakes.pdf",
+  "page": 7,
+  "rect": [
+   193.2,
+   217.9,
+   418.6,
+   515.3
+  ],
+  "kind": "photo",
+  "caption": "Installing the landing gear safety pin"
+ },
+ "gtm16-vacuum": {
+  "pdf": "GTM-16-050130-Avionics.pdf",
+  "page": 7,
+  "rect": [
+   54.0,
+   176.6,
+   557.5,
+   602.6
+  ],
+  "kind": "diagram",
+  "caption": "Vacuum system"
+ },
+ "gtm04-englights": {
+  "pdf": "GTM-04-050130-Warning-Sys.pdf",
+  "page": 3,
+  "rect": [
+   256,
+   89,
+   355,
+   134
+  ],
+  "kind": "photo",
+  "caption": "Engine warning lights"
+ },
+ "gtm08-firedet": {
+  "pdf": "GTM-08-050130-Fire-Prot.pdf",
+  "page": 4,
+  "rect": [
+   60,
+   230,
+   575,
+   512
+  ],
+  "kind": "diagram",
+  "caption": "Fire detection system"
+ },
+ "gtm11-heatcool": {
+  "pdf": "GTM-11-050130-environmental.pdf",
+  "page": 4,
+  "rect": [
+   50,
+   355,
+   560,
+   660
+  ],
+  "kind": "diagram",
+  "caption": "Heating and cooling system"
+ },
+ "gtm16-radiopwr": {
+  "pdf": "GTM-16-050130-Avionics.pdf",
+  "page": 6,
+  "rect": [
+   80,
+   95,
+   525,
+   495
+  ],
+  "kind": "diagram",
+  "caption": "Radio power distribution (schematic)"
+ }
+}

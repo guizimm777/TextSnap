@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "vite-node e2e/run.ts",
-    "coverage-report": "vite-node scripts/coverage-report.ts"
+    "coverage-report": "vite-node scripts/coverage-report.ts",
+    "figures": "python3 scripts/extract-figures.py"
   },
   "dependencies": {
     "react": "^19.3.1",

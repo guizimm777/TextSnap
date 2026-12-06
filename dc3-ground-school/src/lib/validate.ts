@@ -4,6 +4,8 @@ import { sourceById, pdfIndex } from '../data/sources';
 import { VARIANTS } from '../data/variants';
 import type { SourceRef } from '../types';
 import { STEP_SCHEMATICS } from '../data/sims/stepSchematic';
+import { FIGURES, imageRef } from '../data/figures';
+import { PAGE_PHOTOS } from '../data/pagePhotos';
 const CUSTOM_SIMS = ['fuelFlow', 'fuelRunDry', 'electricalBus', 'gearWarning', 'powerChart'];
 
 export function validateContent(): string[] {
@@ -47,6 +49,17 @@ export function validateContent(): string[] {
           if (p.sim && !CUSTOM_SIMS.includes(p.sim) && !STEP_SCHEMATICS[p.sim]) errors.push(`${p.id}: unknown sim ${p.sim}`);
         }
       }
+  }
+  const allPageIds = new Set(CHAPTERS.flatMap((c) => c.lessons.flatMap((l) => l.pages.map((p) => p.id))));
+  for (const [pid, ids] of Object.entries(PAGE_PHOTOS)) {
+    if (!allPageIds.has(pid)) errors.push(`pagePhotos: unknown page ${pid}`);
+    for (const id of ids) if (!FIGURES[id]) errors.push(`pagePhotos ${pid}: unknown figure ${id}`);
+  }
+  for (const f of Object.values(FIGURES)) {
+    const r = imageRef(f);
+    const d = sourceById(r.doc);
+    if (!d) errors.push(`figures.json ${f.id}: unknown source ${f.pdf}`);
+    else if (pdfIndex(d, r.page) !== f.page) errors.push(`figures.json ${f.id}: printed page ${r.page} does not map to PDF page ${f.page}`);
   }
   return errors;
 }

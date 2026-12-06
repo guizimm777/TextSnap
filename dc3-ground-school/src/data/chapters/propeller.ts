@@ -130,7 +130,7 @@ export const propellerCoverage = [
   C('7.2', 'Feathering system', 'covered', ['prop-feather']),
   C('7.2', 'Operation (warnings)', 'covered', ['prop-warnings']),
   C('7.2', 'Limitations', 'covered', ['prop-warnings']),
-  C('7.3', 'Propeller feathering diagram', 'partial', ['prop-feather'], 'Figure not extracted; sequence re-drawn as step schematic from text.'),
-  C('7.4', 'Feather system electrical schematic', 'partial', ['prop-feather'], 'Figure not extracted.'),
-  C('7.5', 'Propeller unfeathering diagram', 'partial', ['prop-feather'], 'Figure not extracted.'),
+  C('7.3', 'Propeller feathering diagram', 'covered', ['prop-feather'], 'Diagram shown.'),
+  C('7.4', 'Feather system electrical schematic', 'covered', ['prop-feather'], 'Diagram shown.'),
+  C('7.5', 'Propeller unfeathering diagram', 'covered', ['prop-feather'], 'Diagram shown.'),
 ];

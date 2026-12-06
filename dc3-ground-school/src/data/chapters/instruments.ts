@@ -306,5 +306,5 @@ export const instrumentsCoverage = [
   C('16.5', 'Vacuum system', 'covered', ['ins-pitot']),
   C('16.5', 'Altimeter and VOR checks; limitations', 'covered', ['ins-checks']),
   C('16.6', 'Radio Power Distribution schematic', 'partial', ['ins-avionics'], 'Image/labels only; recorded as a missing asset.'),
-  C('16.7', 'Vacuum System diagram', 'partial', ['ins-pitot'], 'Image only; step schematic built from text.'),
+  C('16.7', 'Vacuum System diagram', 'covered', ['ins-pitot'], 'Diagram shown; flow also built as a step schematic.'),
 ];

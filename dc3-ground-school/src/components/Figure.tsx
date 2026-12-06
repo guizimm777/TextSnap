@@ -1,22 +1,90 @@
 import { useState } from 'react';
-import type { Figure as F, SchematicFigure } from '../types';
+import type { Figure as F, ManualFigure, SchematicFigure } from '../types';
+import { FIGURES, figureUrl, imageRef, type ManualImage } from '../data/figures';
 import { DRAWINGS } from './drawings';
 import SourceLink from './SourceLink';
 
 export default function Figure({ f }: { f: F }) {
   if (f.kind === 'manual-figure') {
-    return (
-      <div className="mfig" data-missing-asset={f.id}>
-        <div className="mfig-ph" aria-hidden>▦</div>
-        <div>
-          <div className="mfig-cap">Manual figure: {f.caption}</div>
-          <div className="muted small">The picture is in the manual but has not been extracted into the course yet. Open the source page to see it.</div>
-          <SourceLink r={f.source} />
-        </div>
-      </div>
-    );
+    const imgs = (f.images ?? []).map((id) => FIGURES[id]).filter(Boolean);
+    if (imgs.length) return <ManualPictures key={f.id} f={f} imgs={imgs} />;
+    return <MissingFigure f={f} />;
   }
   return <Schematic f={f} />;
+}
+
+/** Real GTM pictures for a page (data/pagePhotos.ts). */
+export function PagePhotos({ pageId, ids }: { pageId: string; ids: string[] }) {
+  const imgs = ids.map((id) => FIGURES[id]).filter(Boolean);
+  if (!imgs.length) return null;
+  const f: ManualFigure = { kind: 'manual-figure', id: `photos-${pageId}`, caption: imgs.map((i) => i.caption).join('; '), source: imageRef(imgs[0]), status: 'extracted' };
+  return <ManualPictures key={pageId} f={f} imgs={imgs} />;
+}
+
+function MissingFigure({ f, notExtracted }: { f: ManualFigure; notExtracted?: boolean }) {
+  return (
+    <div className="mfig" data-missing-asset={f.id}>
+      <div className="mfig-ph" aria-hidden>▦</div>
+      <div>
+        <div className="mfig-cap">Manual figure: {f.caption}</div>
+        <div className="muted small">
+          {notExtracted
+            ? 'This picture comes from your own copy of the manual. Copy the GTM PDFs into public/sources/ and run “npm run figures” to show it here. Until then, open the source page to see it.'
+            : 'The picture is in the manual but has not been extracted into the course yet. Open the source page to see it.'}
+        </div>
+        <SourceLink r={f.source} />
+      </div>
+    </div>
+  );
+}
+
+/** Real photos and diagrams cut from the GTM pages. */
+function ManualPictures({ f, imgs }: { f: ManualFigure; imgs: ManualImage[] }) {
+  const [sel, setSel] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [big, setBig] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  if (failed) return <MissingFigure f={f} notExtracted />;
+  const cur = imgs[sel];
+  const tag = cur.kind === 'photo' ? 'PHOTO' : 'MANUAL DIAGRAM';
+  return (
+    <figure className="mpic" data-figure={f.id}>
+      <div className="schem-tag real">{tag} · from the GTM, page {imageRef(cur).page}</div>
+      <button className={`mpic-main ${cur.kind}`} onClick={() => { setBig(true); setZoom(1); }} aria-label={`Enlarge: ${cur.caption}`}>
+        <img src={figureUrl(cur.id)} alt={cur.caption} onError={() => setFailed(true)} data-testid="manual-image" />
+      </button>
+      <figcaption className="schem-title">{cur.caption} <SourceLink r={imageRef(cur)} compact /></figcaption>
+      {imgs.length > 1 && (
+        <div className="mpic-thumbs" role="tablist" aria-label="Pictures">
+          {imgs.map((m, i) => (
+            <button key={m.id} role="tab" aria-selected={i === sel} className={i === sel ? 'on' : ''} onClick={() => setSel(i)} title={m.caption}>
+              <img src={figureUrl(m.id)} alt="" />
+              <span>{m.caption}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="schem-tools">
+        <button onClick={() => { setBig(true); setZoom(1); }}>⤢ Enlarge</button>
+      </div>
+      {big && (
+        <div className="lightbox" role="dialog" aria-label={cur.caption}>
+          <div className="lb-tools">
+            <span className="lb-title">{cur.caption}</span>
+            {imgs.length > 1 && <button onClick={() => setSel((sel + imgs.length - 1) % imgs.length)} aria-label="Previous picture">‹</button>}
+            {imgs.length > 1 && <button onClick={() => setSel((sel + 1) % imgs.length)} aria-label="Next picture">›</button>}
+            <button onClick={() => setZoom(Math.min(4, zoom + 0.5))} aria-label="Zoom in">＋</button>
+            <button onClick={() => setZoom(Math.max(1, zoom - 0.5))} aria-label="Zoom out">－</button>
+            <button onClick={() => setZoom(1)}>Fit</button>
+            <button onClick={() => setBig(false)}>Close</button>
+          </div>
+          <div className="lb-body mpic-lb">
+            <img src={figureUrl(cur.id)} alt={cur.caption} style={zoom === 1 ? undefined : { width: `${zoom * 100}%`, maxWidth: 'none', maxHeight: 'none' }} />
+          </div>
+        </div>
+      )}
+    </figure>
+  );
 }
 
 function Schematic({ f }: { f: SchematicFigure }) {

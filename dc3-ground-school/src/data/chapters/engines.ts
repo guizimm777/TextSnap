@@ -400,8 +400,8 @@ export const enginesCoverage = [
   C('6.7', 'Engine fuel pressure limits', 'needs-review', ['eng-power'], 'Warning light 12 psi (6.7) vs 10 psi (5.3/5.4).'),
   C('6.7', 'Throttle warning horn 17 in. MP', 'covered', ['gear-warn'], 'Explained in GTM 14.3 as the gear warning horn threshold.'),
   C('6.8', 'Engine operating limitations table', 'needs-review', ['eng-power'], 'Table columns reconstructed from extracted text.'),
-  C('6.9', 'Control pedestal diagram', 'not-covered', [], 'Figure only; not extracted.'),
-  C('6.10', 'Oil system', 'partial', ['oil-components'], 'Figure not extracted.'),
-  C('6.11', 'Oil system diagram', 'partial', ['oil-components'], 'Figure not extracted.'),
-  C('6.12', 'Carburetor', 'partial', ['eng-induction'], 'Figure not extracted.'),
+  C('6.9', 'Control pedestal diagram', 'covered', ['eng-induction', 'eng-power'], 'Numbered photo shown (also on trim, tail wheel lock and parking brake pages).'),
+  C('6.10', 'Oil system', 'covered', ['oil-components'], 'Diagram shown.'),
+  C('6.11', 'Oil system diagram', 'covered', ['oil-components'], 'Diagram shown.'),
+  C('6.12', 'Carburetor', 'covered', ['eng-induction'], 'Diagram shown.'),
 ];

@@ -4,7 +4,7 @@ Generated from the course data by `npm run coverage-report`. Do not edit by hand
 
 - **19 chapters**, 56 lessons, 238 teaching pages, 487 screens in all
 - **249 questions** in one bank, each tied to a stated learning objective, a chapter, an aircraft variant and an exact source page
-- **216 source topics** tracked: 147 covered, 35 needs-review, 29 partial, 3 not-covered, 2 not-applicable
+- **216 source topics** tracked: 169 covered, 35 needs-review, 9 partial, 2 not-applicable, 1 not-covered
 
 > **Instructor review required.** This course was built from the text of the Aviator Network DC-3 Ground Training Manual (2005) as read through the Dropbox connector. Figures, photos and diagram callouts in the PDFs could not be extracted or visually checked. Every value must be confirmed against the current AFM and the equipment of the airplane being flown, and the items under “Open technical questions” must be resolved by a qualified DC-3 instructor, before this material is used in formal training.
 
@@ -53,10 +53,10 @@ Printed page → PDF page. Status: covered, partial (taught in part, or figure m
 | 1.4 | 4 | Limitation speeds | needs-review | gen-speeds | VLO 126 (GTM 1.4) vs 84 (GTM 19.4). |
 | 1.4 | 4 | Load limits | covered | gen-speeds |  |
 | 1.4 | 4 | Crosswind / tailwind limits | covered | gen-speeds |  |
-| 1.5 | 5 | Side profile | partial | gen-dims | Figure not extracted. |
-| 1.6 | 6 | Front profile | partial | gen-dims | Figure not extracted. |
-| 1.7 | 7 | Turning radius diagram | not-covered | gen-dims | Figure has no extractable text; values not taught. |
-| 1.8 | 8 | Cargo compartments | partial | gen-airplane | Figure not extracted. |
+| 1.5 | 5 | Side profile | covered | gen-dims | Figure shown. |
+| 1.6 | 6 | Front profile | covered | gen-dims | Figure shown. |
+| 1.7 | 7 | Turning radius diagram | partial | gen-dims | Diagram shown; its values are not quizzed. |
+| 1.8 | 8 | Cargo compartments | covered | gen-airplane | Figure shown. |
 
 ### GTM-02 · DC-3 Ground Training Manual — Electrical (rev. 1-30-05) · `GTM-02-050130-Electrical.pdf`
 
@@ -71,7 +71,7 @@ Printed page → PDF page. Status: covered, partial (taught in part, or figure m
 | 2.3 | 3 | Electrical control and protection | covered | elec-ind |  |
 | 2.3 | 3 | Operation | covered | elec-ind |  |
 | 2.3 | 3 | Limitations | covered | elec-ind |  |
-| 2.4 | 4 | Electrical system schematic | partial | elec-overview | Figure not extracted; bus logic re-drawn as interactive schematic. |
+| 2.4 | 4 | Electrical system schematic | covered | elec-overview | Schematic shown; bus logic also built as an interactive simulator. |
 
 ### GTM-03 · DC-3 Ground Training Manual — Lighting (rev. 1-30-05) · `GTM-03-050130-Lighting.pdf`
 
@@ -97,8 +97,8 @@ Printed page → PDF page. Status: covered, partial (taught in part, or figure m
 | Printed p. | PDF p. | Topic | Status | Lessons | Note |
 |---|---|---|---|---|---|
 | 5.2 | 2 | Fuel tanks | covered | fuel-tanks |  |
-| 5.2 | 2 | Fuel selector valves | needs-review | fuel-feed | Selector placard wording not visually verified (figure on 5.5). |
-| 5.2 | 2 | Fuel strainers | covered | fuel-feed | Photo not extracted. |
+| 5.2 | 2 | Fuel selector valves | covered | fuel-feed | Position labels checked against the selector diagram on 5.5; photo shown. |
+| 5.2 | 2 | Fuel strainers | covered | fuel-feed | Photo shown. |
 | 5.2 | 2 | Boost pumps | covered | fuel-feed, fuel-ops |  |
 | 5.2 | 2 | Check valve | covered | fuel-feed |  |
 | 5.2 | 2 | Engine driven fuel pump | covered | fuel-feed, fuel-abnormal |  |
@@ -115,8 +115,8 @@ Printed page → PDF page. Status: covered, partial (taught in part, or figure m
 | 5.4 | 4 | Emergency procedure for using all fuel in any tank | covered | fuel-abnormal |  |
 | 5.4 | 4 | Maximum endurance | needs-review | fuel-abnormal | Wording differs from GTM 1.3. |
 | 5.4 | 4 | Limitations | covered | fuel-limits |  |
-| 5.5 | 5 | Fuel tank selector diagram | partial | fuel-feed | Figure referenced, not extracted. |
-| 5.6 | 6 | Fuel system schematic | partial | fuel-feed | Figure referenced; flow re-drawn as schematic from text. |
+| 5.5 | 5 | Fuel tank selector diagram | needs-review | fuel-feed | Diagram shown. It includes long-range tanks and a long-range shutoff handle not described in the text. |
+| 5.6 | 6 | Fuel system schematic | covered | fuel-tanks, fuel-feed | Diagram shown; flow also animated as a schematic from the text. |
 
 ### GTM-06 · DC-3 Ground Training Manual — Powerplant (rev. 2-21-05) · `GTM-06-050221-Powerplant.pdf`
 
@@ -140,10 +140,10 @@ Printed page → PDF page. Status: covered, partial (taught in part, or figure m
 | 6.7 | 7 | Engine fuel pressure limits | needs-review | eng-power | Warning light 12 psi (6.7) vs 10 psi (5.3/5.4). |
 | 6.7 | 7 | Throttle warning horn 17 in. MP | covered | gear-warn | Explained in GTM 14.3 as the gear warning horn threshold. |
 | 6.8 | 8 | Engine operating limitations table | needs-review | eng-power | Table columns reconstructed from extracted text. |
-| 6.9 | 9 | Control pedestal diagram | not-covered |  | Figure only; not extracted. |
-| 6.10 | 10 | Oil system | partial | oil-components | Figure not extracted. |
-| 6.11 | 11 | Oil system diagram | partial | oil-components | Figure not extracted. |
-| 6.12 | 12 | Carburetor | partial | eng-induction | Figure not extracted. |
+| 6.9 | 9 | Control pedestal diagram | covered | eng-induction, eng-power | Numbered photo shown (also on trim, tail wheel lock and parking brake pages). |
+| 6.10 | 10 | Oil system | covered | oil-components | Diagram shown. |
+| 6.11 | 11 | Oil system diagram | covered | oil-components | Diagram shown. |
+| 6.12 | 12 | Carburetor | covered | eng-induction | Diagram shown. |
 
 ### GTM-07 · DC-3 Ground Training Manual — Propeller (rev. 1-30-05) · `GTM-07-050130-Propeller.pdf`
 
@@ -154,9 +154,9 @@ Printed page → PDF page. Status: covered, partial (taught in part, or figure m
 | 7.2 | 2 | Feathering system | covered | prop-feather |  |
 | 7.2 | 2 | Operation (warnings) | covered | prop-warnings |  |
 | 7.2 | 2 | Limitations | covered | prop-warnings |  |
-| 7.3 | 3 | Propeller feathering diagram | partial | prop-feather | Figure not extracted; sequence re-drawn as step schematic from text. |
-| 7.4 | 4 | Feather system electrical schematic | partial | prop-feather | Figure not extracted. |
-| 7.5 | 5 | Propeller unfeathering diagram | partial | prop-feather | Figure not extracted. |
+| 7.3 | 3 | Propeller feathering diagram | covered | prop-feather | Diagram shown. |
+| 7.4 | 4 | Feather system electrical schematic | covered | prop-feather | Diagram shown. |
+| 7.5 | 5 | Propeller unfeathering diagram | covered | prop-feather | Diagram shown. |
 
 ### GTM-08 · DC-3 Ground Training Manual — Fire Protection (rev. 1-30-05) · `GTM-08-050130-Fire-Prot.pdf`
 
@@ -192,7 +192,7 @@ Printed page → PDF page. Status: covered, partial (taught in part, or figure m
 | 10.3 | 3 | Operation: when to activate boots (¼ in.) | needs-review | ice-boots | Text says “more than ¼ inch” in one sentence and “at least ¼ inch” in the next. The course teaches both as written; an instructor should confirm the operator’s rule. |
 | 10.3 | 3 | Operation: defrost, pitot heat amperage | covered | ice-defrost-pitot |  |
 | 10.3 | 3 | Limitations: carb heat AUTO RICH; pitot heat on ground | covered | ice-carb, ice-defrost-pitot |  |
-| 10.4 | 4 | Diagram: Wing and Empennage De-Icing System | partial | ice-boots | Diagram not extracted (image only). The course uses a labeled schematic of the documented order; the manual figure is recorded as a missing asset. |
+| 10.4 | 4 | Diagram: Wing and Empennage De-Icing System | covered | ice-boots | Diagram shown; the cycle order is also animated as a schematic. |
 
 ### GTM-11 · DC-3 Ground Training Manual — Environmental (rev. 1-30-05) · `GTM-11-050130-environmental.pdf`
 
@@ -208,8 +208,8 @@ Printed page → PDF page. Status: covered, partial (taught in part, or figure m
 | 11.3 | 3 | Operation: cockpit and cabin heat | covered | env-air |  |
 | 11.4 | 4 | Spill valve, heat-defrost, blowers, heater fuel pressure | covered | env-heater, env-air |  |
 | 11.4 | 4 | Limitations: cycling 138 °C; ram air 74/52 kt | covered | env-heater |  |
-| 11.4 | 4 | Diagram: Heating and Cooling System | partial |  | Image only; not extracted. Recorded as a missing asset. |
-| 11.5 | 5 | Diagram: Janitrol Heater Electrical System | partial | env-heater | Image only; logic schematic built from text instead. |
+| 11.4 | 4 | Diagram: Heating and Cooling System | covered | env-heater, env-air | Diagram shown. |
+| 11.5 | 5 | Diagram: Janitrol Heater Electrical System | covered | env-heater | Diagram shown; protection logic also built as a step schematic. |
 
 ### GTM-12 · DC-3 Ground Training Manual — Pressurization (rev. 1-30-05) · `GTM-12-050130-Press.pdf`
 
@@ -235,8 +235,8 @@ Printed page → PDF page. Status: covered, partial (taught in part, or figure m
 | 13.3 | 3 | Cowl flaps | needs-review | hyd-units | Shutdown position conflicts with GTM 6.4. |
 | 13.4 | 4 | Emergency hand pump use | covered | hyd-units |  |
 | 13.4 | 4 | Limitations | covered | hyd-units |  |
-| 13.5 | 5 | Hydraulic system schematic | partial | hyd-overview | Figure not extracted; sources re-drawn as step schematic. |
-| 13.6 | 6 | Hydraulic system diagram | partial | hyd-overview | Figure not extracted. |
+| 13.5 | 5 | Hydraulic system schematic | covered | hyd-overview | Schematic shown; pressure sources also built as a step schematic. |
+| 13.6 | 6 | Hydraulic system diagram | covered | hyd-overview | Diagram shown. |
 
 ### GTM-14 · DC-3 Ground Training Manual — Landing Gear and Brakes (rev. 1-30-05) · `GTM-14-050130-LGearBrakes.pdf`
 
@@ -256,9 +256,9 @@ Printed page → PDF page. Status: covered, partial (taught in part, or figure m
 | 14.4 | 4 | Brakes and parking brake operation | covered | gear-brakes |  |
 | 14.4 | 4 | Emergency hand pump use | covered | hyd-units | Taught in Hydraulics. |
 | 14.4 | 4 | Limitations | covered | gear-brakes |  |
-| 14.5 | 5 | Latch lever operation diagram | partial | gear-main | Figure not extracted. |
-| 14.6 | 6 | Latch lever details | partial | gear-main | Figure not extracted. |
-| 14.7 | 7 | Installing landing gear safety pin | partial | gear-warn | Figure not extracted. |
+| 14.5 | 5 | Latch lever operation diagram | covered | gear-main | Figure shown. |
+| 14.6 | 6 | Latch lever details | covered | gear-main | Figure shown. |
+| 14.7 | 7 | Installing landing gear safety pin | covered | gear-warn | Figure shown. |
 
 ### GTM-15 · DC-3 Ground Training Manual — Flight Controls (rev. 1-30-05) · `GTM-15-050130-Flt-Controls.pdf`
 
@@ -292,7 +292,7 @@ Printed page → PDF page. Status: covered, partial (taught in part, or figure m
 | 16.5 | 5 | Vacuum system | covered | ins-pitot |  |
 | 16.5 | 5 | Altimeter and VOR checks; limitations | covered | ins-checks |  |
 | 16.6 | 6 | Radio Power Distribution schematic | partial | ins-avionics | Image/labels only; recorded as a missing asset. |
-| 16.7 | 7 | Vacuum System diagram | partial | ins-pitot | Image only; step schematic built from text. |
+| 16.7 | 7 | Vacuum System diagram | covered | ins-pitot | Diagram shown; flow also built as a step schematic. |
 
 ### GTM-17 · DC-3 Ground Training Manual — Miscellaneous Systems (rev. 1-30-05) · `GTM-17-050130-MiscSystems.pdf`
 
@@ -372,7 +372,7 @@ Each item is also shown on its lesson page as a review note.
 - **Oil system → Low oil pressure light (and a discrepancy)** (`oil-8`; GTM-06 6.6, GTM-06 6.7): Discrepancy: GTM 6.6 says the low oil pressure light comes on below 40 psi; the limitations on GTM 6.7 and the warning systems chapter (GTM 4.2, ≈10 psi) list it at 10 psi. Resolve against the aircraft’s AFM.
 - **Oil system → Oil limits** (`oil-9`; GTM-06 6.7): GTM 6.7 gives desired cruise oil pressure as 70–90 psi; the operating table on GTM 6.8 lists 70–100 psi and notes maintenance sets oil pressure at 85 psi.
 - **Propellers → The governor** (`prop-2`; GTM-07 7.2): GTM 7.2 says the governor uses oil from the bottom of the oil tank, yet the warning on the same page says that if engine oil pressure is lost the governors have no oil supply. GTM 6.5 says the tank bottom supplies feathering oil. Clarify the governor’s oil source with an instructor.
-- **Fuel system → Fuel selector valves** (`fuel-feed-1`; GTM-05 5.2, GTM-05 5.5): The position labels above are the five positions named in the text (either main, either aux, OFF). Confirm the exact placard wording and arrangement against the selector diagram on GTM 5.5.
+- **Fuel system → Fuel selector valves** (`fuel-feed-1`; GTM-05 5.2, GTM-05 5.5): Position labels checked against the selector diagram on GTM 5.5 (LH MAIN, RH MAIN, LH AUX, RH AUX, OFF). That diagram also shows long-range tanks and a long-range fuel shutoff handle, which the GTM text never mentions; the course treats them as not installed. Confirm for your aircraft.
 - **Fuel system → Fuel pressure gauge and warning light** (`fuel-ind-3`; GTM-05 5.3, GTM-05 5.3, GTM-05 5.4): Discrepancy: GTM 5.3 and 5.4 give the fuel pressure warning light as 10 psi; the powerplant limitations (GTM 6.7) and the warning systems chapter (GTM 4.2, ≈12 psi, sensed downstream of the pumps) give 12 psi.
 - **Fuel system → Maximum endurance** (`fuel-abn-3`; GTM-05 5.4, GTM-01 1.3): Discrepancy: GTM 5.4 says “Set power to obtain the desired airspeed”; GTM 1.3 says “Set power to the lowest practical fuel consumption.” The speeds are the same in both.
 - **Fuel system → Fuel limitations** (`fuel-lim-1`; GTM-05 5.4): Fuel pressure warning light: 10 psi here (GTM 5.4) but 12 psi in the powerplant limitations (GTM 6.7). The powerplant page also lists a maximum fuel pressure of 17 psi.
@@ -410,9 +410,9 @@ Further source-level notes:
 - GTM-06 6.7 · Engine fuel pressure limits: Warning light 12 psi (6.7) vs 10 psi (5.3/5.4).
 - GTM-06 6.8 · Engine operating limitations table: Table columns reconstructed from extracted text.
 - GTM-07 7.2 · Propeller governor: Governor oil source wording conflicts with the overspeed warning.
-- GTM-05 5.2 · Fuel selector valves: Selector placard wording not visually verified (figure on 5.5).
 - GTM-05 5.3 · Fuel pressure warning light: 10 psi here vs 12 psi on GTM 6.7.
 - GTM-05 5.4 · Maximum endurance: Wording differs from GTM 1.3.
+- GTM-05 5.5 · Fuel tank selector diagram: Diagram shown. It includes long-range tanks and a long-range shutoff handle not described in the text.
 - GTM-02 2.2 · Introduction: 12 V vs 14 V battery wording on the same page.
 - GTM-03 3.2 · Landing lights: Number of landing lights ambiguous.
 - GTM-13 13.2 · Hydraulic control panel: Gauge location described differently on 13.2 and 13.3.
@@ -439,43 +439,73 @@ Further source-level notes:
 
 ## Missing assets
 
-- **Photos and diagrams embedded in the GTM chapter PDFs (e.g. fuel strainer, selector valve, gauges, system schematics).** This build environment could read the manuals’ text through the Dropbox connector, but its network policy blocks Dropbox’s file-download host, so the page images could not be extracted. Diagram callouts and switch labels were therefore not visually verified against the printed figures. *Used instead:* A “Manual figure” card on the page that opens the exact source page, plus schematic drawings built only from relationships stated in the text.
+- **Photos and diagrams from the GTM chapter PDFs (55 pictures: engine, cowl flaps, exhaust, oil system, fuel strainer, selector valve and placard, gauges, control pedestal, electrical, hydraulic, feathering, de-ice, heater, fire detection, vacuum and radio power diagrams, gear latch and safety pin).** They are extracted from the manuals, which are private, and the repository is public, so the images are not committed. Each one is listed with its exact page and crop in src/data/figures.json and produced locally by “npm run figures” from the PDFs in public/sources/. Some GTM pages print a caption with no picture in the PDF (cargo door unsafe, gear and fire warning lights on GTM 4.3); those cannot be extracted. *Used instead:* Without the extracted files, each page shows a “Manual figure” card that opens the exact source page.
 - **Interactive 3D models of components and installations.** No verified geometry (dimensioned drawings or photogrammetry) is available in the source set. Building 3D models would mean guessing at shapes and locations. *Used instead:* Animated 2D step-through schematics where the text establishes the flow or logic (fuel, electrical buses, feathering, hydraulics, gear, de-ice cycle, heater protection, static and vacuum systems), and labeled zone maps for locations.
 - **Recorded narration audio.** No recorded audio was supplied. *Used instead:* Browser text-to-speech reading each page’s narration script. Pages can carry an audio URL later without code changes.
-- **dc-3-oral-exam.ppt (75 MB), Hamilton Standard Propeller Training manual.pdf (56 MB), DC3 W&B Document.pdf (8.7 MB).** Larger than the 5 MB text-extraction limit of the Dropbox connector, and not downloadable from this environment. *Used instead:* Not used as sources yet. Listed in the source inventory for a later pass.
+- **dc-3-oral-exam.ppt (75 MB), Hamilton Standard Propeller Training manual.pdf (56 MB), DC3 W&B Document.pdf (8.7 MB).** Larger than the 5 MB text-extraction limit of the Dropbox connector, and not yet reviewed. *Used instead:* Not used as sources yet. Listed in the source inventory for a later pass.
 
-Manual figures referenced by lessons but not extracted (each page links to the source page instead):
+Real photos and diagrams from the GTM (listed in `src/data/figures.json`, extracted locally with `npm run figures`, never committed because the manuals are private):
 
-- GTM-01 1.8: “Cargo Compartment Sections (diagram)” (Aircraft familiarization → Fuselage compartments)
-- GTM-01 1.5: “DC-3 Side Profile and Front Profile (diagrams)” (Aircraft familiarization → Main dimensions)
-- GTM-01 1.7: “Turning Radius Diagram” (Aircraft familiarization → Turning radius)
-- GTM-06 6.2: “Pratt & Whitney 1830-92 (photo)” (Engines → Twin-row radial)
-- GTM-06 6.12: “DC-3 Carburetor (diagram)” (Engines → Air induction and carburetor heat)
-- GTM-06 6.4: “Residual Heat Door Scoop (photo)” (Engines → Residual heat doors)
-- GTM-06 6.3: “DC-3 Exhaust System: Exhaust Manifold, Exhaust Stack (photos)” (Engines → Exhaust)
-- GTM-06 6.3: “Cowl Flaps, Cowl Flap Actuator, Cowl Flap Controls (photos)” (Engines → Cowl flaps)
-- GTM-06 6.11: “DC-3 Oil System / Oil System Diagram” (Oil system → What is in each oil system)
-- GTM-06 6.4: “Engine Oil Tank; Oil Filler Neck (photos)” (Oil system → Oil tank and filler)
-- GTM-06 6.5: “Oil Cooler (photo)” (Oil system → Oil cooler)
-- GTM-06 6.5: “Oil Shutoff Valve; Oil & Hydraulic Shutoff Handles (photos)” (Oil system → Oil shutoff valves)
-- GTM-07 7.3: “Propeller Feathering System Diagram; Feather System Electrical Schematic” (Propellers → Watch the feathering sequence)
-- GTM-07 7.5: “Propeller Unfeathering Diagram” (Propellers → Unfeathering a stopped engine)
-- GTM-05 5.2: “Main Tank Drain / Aux Tank Drain (photos)” (Fuel system → Filling, venting and draining)
-- GTM-05 5.3: “Fuel Measuring Stick / Fuel Stick in use (photos)” (Fuel system → Checking the gauges with the fuel stick)
-- GTM-05 5.5: “DC-3 Fuel Tank Selector (diagram) and Fuel Selector Valve (photo)” (Fuel system → Fuel selector valves)
-- GTM-05 5.2: “Right C-3 Fuel Strainer (photo)” (Fuel system → Strainer and check valve)
-- GTM-05 5.3: “Fuel Quantity Indicator (photo)” (Fuel system → Fuel quantity gauge)
-- GTM-05 5.3: “Fuel Pressure Gauge; Left Engine Warning Lights (photos)” (Fuel system → Fuel pressure gauge and warning light)
-- GTM-02 2.4: “DC-3 Electrical System (schematic)” (Electrical system → One DC bus)
-- GTM-02 2.2: “Battery Switch (photo)” (Electrical system → Battery switch)
-- GTM-02 2.2: “Generator Control Switch (photo)” (Electrical system → Generator switch and voltage regulator)
-- GTM-13 13.5: “Hydraulic System Schematic; Hydraulic System Diagram” (Hydraulics → Pressure sources, step by step)
-- GTM-14 14.5: “Landing Gear Latch Lever Operation / Details” (Landing gear and brakes → Latch lever and gear handle)
-- GTM-14 14.7: “Landing Gear Safety Pin (installing)” (Landing gear and brakes → Safety pins)
-- GTM-16 16.6: “Radio Power Distribution – Schematic” (Instruments and avionics → Avionics power)
-- GTM-04 4.3: “Engine Warning Lights, Cargo Door Unsafe Light, Gear Lights, Low Oil Quantity Light, Fire Warning Lights (photos)” (Warning systems → Gear, door and fire lamps)
-- GTM-08 8.4: “Fire Detection System (diagram)” (Fire protection → Rate-of-rise detection)
-- GTM-10 10.4: “Wing and Empennage De-Icing System (diagram)” (Ice and rain protection → Boot sections and tubes)
+| Picture | Kind | Source | Shown on |
+|---|---|---|---|
+| Main landing gear strut | photo | GTM-01 1.2 | gen-8 |
+| Tail wheel strut | photo | GTM-01 1.2 | gen-8, gear-9 |
+| DC-3 side profile | diagram | GTM-01 1.5 | gen-1, gen-7 |
+| DC-3 front profile | diagram | GTM-01 1.6 | gen-1, gen-7 |
+| Turning radius diagram | diagram | GTM-01 1.7 | gen-8b |
+| Cargo compartment sections | diagram | GTM-01 1.8 | gen-2 |
+| Battery switch | photo | GTM-02 2.2 | elec-4 |
+| Voltmeter | photo | GTM-02 2.3 | elec-10 |
+| Ammeters | photo | GTM-02 2.3 | elec-10 |
+| DC-3 electrical system | diagram | GTM-02 2.4 | elec-1, elec-6 |
+| Low oil quantity light | photo | GTM-04 4.3 | oil-7, warn-1, warn-3 |
+| Main tank drain | photo | GTM-05 5.2 | fuel-tanks-3 |
+| Aux tank drain | photo | GTM-05 5.2 | fuel-tanks-3 |
+| Fuel selector valve | photo | GTM-05 5.2 | fuel-feed-1 |
+| Right C-3 fuel strainer | photo | GTM-05 5.2 | fuel-feed-2 |
+| Fuel quantity indicator | photo | GTM-05 5.3 | fuel-tanks-4, fuel-ind-1, fuel-ind-2 |
+| Fuel pressure gauge | photo | GTM-05 5.3 | fuel-ind-1, fuel-ind-3 |
+| DC-3 fuel tank selector | diagram | GTM-05 5.5 | fuel-feed-1, fuel-ind-1 |
+| Fuel system diagram | diagram | GTM-05 5.6 | fuel-tanks-2, fuel-feed-3 |
+| Pratt & Whitney 1830-92 | photo | GTM-06 6.2 | eng-1 |
+| Cowl flaps | photo | GTM-06 6.3 | eng-9 |
+| Cowl flap actuator | photo | GTM-06 6.3 | eng-9 |
+| Exhaust stack | photo | GTM-06 6.3 | eng-8 |
+| Exhaust manifold | photo | GTM-06 6.3 | eng-8 |
+| Cylinder head temperature gauge | photo | GTM-06 6.4 | eng-11 |
+| Residual heat door scoop | photo | GTM-06 6.4 | eng-4b |
+| Engine oil tank | photo | GTM-06 6.4 | oil-2 |
+| Cowl flap controls | photo | GTM-06 6.4 | eng-10 |
+| Oil cooler | photo | GTM-06 6.5 | oil-4 |
+| Oil quantity check | photo | GTM-06 6.5 | oil-2 |
+| Oil shutoff valve | photo | GTM-06 6.5 | oil-5 |
+| Oil & hydraulic shutoff handles | photo | GTM-06 6.5 | oil-5, hyd-11 |
+| Oil pressure gauge | photo | GTM-06 6.5 | oil-6 |
+| Oil filler neck | photo | GTM-06 6.5 | oil-2 |
+| Oil temperature indicator | photo | GTM-06 6.6 | oil-6 |
+| Low oil quantity warning light and prop feather button | photo | GTM-06 6.6 | oil-7, prop-4 |
+| Control pedestal (numbered) | photo | GTM-06 6.9 | eng-5, eng-12, gear-9, gear-13, fc-3 |
+| DC-3 oil system | diagram | GTM-06 6.10 | oil-1 |
+| Oil system diagram | diagram | GTM-06 6.11 | oil-1 |
+| DC-3 carburetor | diagram | GTM-06 6.12 | eng-4 |
+| Propeller feathering | diagram | GTM-07 7.3 | prop-6 |
+| Feather system electrical schematic | diagram | GTM-07 7.4 | prop-6 |
+| Propeller unfeathering | diagram | GTM-07 7.5 | prop-7 |
+| Wing and empennage de-icing system | diagram | GTM-10 10.4 | ice-2, ice-4 |
+| Janitrol heater electrical system | diagram | GTM-11 11.5 | env-6 |
+| Hydraulic system schematic | diagram | GTM-13 13.5 | hyd-3 |
+| Hydraulic system diagram | diagram | GTM-13 13.6 | hyd-3 |
+| Landing gear latch lever operation | diagram | GTM-14 14.5 | gear-2, gear-5 |
+| Landing gear safety latch | diagram | GTM-14 14.6 | gear-5 |
+| Installing the landing gear safety pin | photo | GTM-14 14.7 | gear-8 |
+| Vacuum system | diagram | GTM-16 16.7 | ins-7 |
+| Engine warning lights | photo | GTM-04 4.3 | fuel-ind-3, warn-1, warn-3 |
+| Fire detection system | diagram | GTM-08 8.4 | fire-3 |
+| Heating and cooling system | diagram | GTM-11 11.4 | env-1, env-8, env-11 |
+| Radio power distribution (schematic) | diagram | GTM-16 16.6 | ins-9 |
+
+Every manual figure referenced by a lesson has been extracted.
+
 
 ## Source files not used yet
 

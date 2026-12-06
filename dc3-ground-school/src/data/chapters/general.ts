@@ -252,8 +252,8 @@ export const generalCoverage = [
   C('1.4', 'Limitation speeds', 'needs-review', ['gen-speeds'], 'VLO 126 (GTM 1.4) vs 84 (GTM 19.4).'),
   C('1.4', 'Load limits', 'covered', ['gen-speeds']),
   C('1.4', 'Crosswind / tailwind limits', 'covered', ['gen-speeds']),
-  C('1.5', 'Side profile', 'partial', ['gen-dims'], 'Figure not extracted.'),
-  C('1.6', 'Front profile', 'partial', ['gen-dims'], 'Figure not extracted.'),
-  C('1.7', 'Turning radius diagram', 'not-covered', ['gen-dims'], 'Figure has no extractable text; values not taught.'),
-  C('1.8', 'Cargo compartments', 'partial', ['gen-airplane'], 'Figure not extracted.'),
+  C('1.5', 'Side profile', 'covered', ['gen-dims'], 'Figure shown.'),
+  C('1.6', 'Front profile', 'covered', ['gen-dims'], 'Figure shown.'),
+  C('1.7', 'Turning radius diagram', 'partial', ['gen-dims'], 'Diagram shown; its values are not quizzed.'),
+  C('1.8', 'Cargo compartments', 'covered', ['gen-airplane'], 'Figure shown.'),
 ];

@@ -5,3 +5,6 @@ public/sources/*
 !public/sources/README.txt
 e2e/out/
 *.tsbuildinfo
+# Figures extracted from the private manuals (npm run figures). Never committed.
+public/figures/*
+!public/figures/README.txt

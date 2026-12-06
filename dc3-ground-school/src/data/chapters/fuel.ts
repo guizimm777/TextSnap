@@ -96,10 +96,10 @@ export const fuelChapter: Chapter = {
             'Each engine has its own 5-position selector valve. It connects that engine to either main tank, either auxiliary tank, or OFF.',
             'The selector controls are on each side of the control pedestal.',
           ],
-          bullets: ['L MAIN', 'R MAIN', 'L AUX', 'R AUX', 'OFF'],
+          bullets: ['LH MAIN', 'RH MAIN', 'LH AUX', 'RH AUX', 'OFF'],
           figure: { kind: 'manual-figure', id: 'mf-fuel-selector', caption: 'DC-3 Fuel Tank Selector (diagram) and Fuel Selector Valve (photo)', source: S('5.5', undefined, 'DC-3 Fuel Tank Selector'), status: 'missing-extract' },
           sources: [S('5.2', 'Fuel Selector Valves'), S('5.5', undefined, 'DC-3 Fuel Tank Selector')],
-          review: 'The position labels above are the five positions named in the text (either main, either aux, OFF). Confirm the exact placard wording and arrangement against the selector diagram on GTM 5.5.',
+          review: 'Position labels checked against the selector diagram on GTM 5.5 (LH MAIN, RH MAIN, LH AUX, RH AUX, OFF). That diagram also shows long-range tanks and a long-range fuel shutoff handle, which the GTM text never mentions; the course treats them as not installed. Confirm for your aircraft.',
         },
         {
           type: 'teach',
@@ -406,8 +406,8 @@ import type { CoverageItem } from '../../types';
 const C = (page: string, topic: string, status: CoverageItem['status'], lessonIds: string[], note?: string): CoverageItem => ({ doc: 'GTM-05', page, topic, status, lessonIds, note });
 export const fuelCoverage: CoverageItem[] = [
   C('5.2', 'Fuel tanks', 'covered', ['fuel-tanks']),
-  C('5.2', 'Fuel selector valves', 'needs-review', ['fuel-feed'], 'Selector placard wording not visually verified (figure on 5.5).'),
-  C('5.2', 'Fuel strainers', 'covered', ['fuel-feed'], 'Photo not extracted.'),
+  C('5.2', 'Fuel selector valves', 'covered', ['fuel-feed'], 'Position labels checked against the selector diagram on 5.5; photo shown.'),
+  C('5.2', 'Fuel strainers', 'covered', ['fuel-feed'], 'Photo shown.'),
   C('5.2', 'Boost pumps', 'covered', ['fuel-feed', 'fuel-ops']),
   C('5.2', 'Check valve', 'covered', ['fuel-feed']),
   C('5.2', 'Engine driven fuel pump', 'covered', ['fuel-feed', 'fuel-abnormal']),
@@ -424,6 +424,6 @@ export const fuelCoverage: CoverageItem[] = [
   C('5.4', 'Emergency procedure for using all fuel in any tank', 'covered', ['fuel-abnormal']),
   C('5.4', 'Maximum endurance', 'needs-review', ['fuel-abnormal'], 'Wording differs from GTM 1.3.'),
   C('5.4', 'Limitations', 'covered', ['fuel-limits']),
-  C('5.5', 'Fuel tank selector diagram', 'partial', ['fuel-feed'], 'Figure referenced, not extracted.'),
-  C('5.6', 'Fuel system schematic', 'partial', ['fuel-feed'], 'Figure referenced; flow re-drawn as schematic from text.'),
+  C('5.5', 'Fuel tank selector diagram', 'needs-review', ['fuel-feed'], 'Diagram shown. It includes long-range tanks and a long-range shutoff handle not described in the text.'),
+  C('5.6', 'Fuel system schematic', 'covered', ['fuel-tanks', 'fuel-feed'], 'Diagram shown; flow also animated as a schematic from the text.'),
 ];

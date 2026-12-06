@@ -2,6 +2,7 @@
 // Usage: npm run build && npm run e2e   (serves dist/ with `vite preview` itself)
 // Imports the course data directly, so expected answers and page numbers come
 // from the same source as the app.
+import { existsSync } from 'node:fs';
 import type { Browser, Page } from 'playwright';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -315,6 +316,37 @@ async function testFigures(page: Page) {
   await page.getByTestId('anim-play').click();
   await page.getByTestId('next').click();
   check(await waitPos(page, `${idx + 2} of`), 'Can leave a page while its animation plays');
+
+  // Real manual pictures (only when they have been extracted locally with npm run figures)
+  const fuel = CHAPTERS.find((c) => c.id === 'fuel')!;
+  const fIdx = flatPages(fuel).findIndex((f) => f.page.id === 'fuel-feed-1');
+  const url = BASE + `#/learn/fuel/${fIdx + 1}`;
+  if (existsSync(new URL('../dist/figures/gtm05-placard.jpg', import.meta.url))) {
+    await page.goto(url);
+    const img = page.getByTestId('manual-image');
+    await img.waitFor();
+    await page.waitForFunction(() => (document.querySelector('[data-testid=manual-image]') as HTMLImageElement | null)?.complete);
+    const w = await img.evaluate((el) => (el as HTMLImageElement).naturalWidth);
+    check(w > 300, `Real manual photo loads (${w}px wide)`);
+    check(!(await page.locator('[data-missing-asset]').count()), 'Placeholder card is replaced by the photo');
+    await page.getByRole('tab').nth(1).click();
+    check((await img.getAttribute('alt'))?.includes('Fuel selector valve'), 'Thumbnail switches the picture');
+    await page.getByRole('button', { name: '⤢ Enlarge' }).click();
+    const dlg = page.getByRole('dialog');
+    check(await dlg.isVisible(), 'Picture opens enlarged');
+    await dlg.getByRole('button', { name: 'Zoom in' }).click();
+    await dlg.getByRole('button', { name: 'Close' }).click();
+    check(!(await dlg.count()), 'Enlarged picture closes');
+  } else {
+    console.log('  - real pictures not extracted (npm run figures); photo checks skipped');
+  }
+  // Without the extracted files the page falls back to a source-page card
+  await page.route('**/figures/*.jpg', (r) => r.fulfill({ status: 404, body: '' }));
+  await page.goto(url);
+  await page.reload(); // a hash-only goto would keep the already loaded picture
+  await page.locator('[data-missing-asset]').waitFor({ timeout: 5000 }).catch(() => {});
+  check(await page.locator('[data-missing-asset]').isVisible(), 'Falls back to a source-page card when pictures are not extracted');
+  await page.unroute('**/figures/*.jpg');
 }
 
 async function testLayout(page: Page, label: string) {

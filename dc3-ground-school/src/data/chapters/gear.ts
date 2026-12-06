@@ -201,7 +201,7 @@ export const gearCoverage = [
   C('14.4', 'Brakes and parking brake operation', 'covered', ['gear-brakes']),
   C('14.4', 'Emergency hand pump use', 'covered', ['hyd-units'], 'Taught in Hydraulics.'),
   C('14.4', 'Limitations', 'covered', ['gear-brakes']),
-  C('14.5', 'Latch lever operation diagram', 'partial', ['gear-main'], 'Figure not extracted.'),
-  C('14.6', 'Latch lever details', 'partial', ['gear-main'], 'Figure not extracted.'),
-  C('14.7', 'Installing landing gear safety pin', 'partial', ['gear-warn'], 'Figure not extracted.'),
+  C('14.5', 'Latch lever operation diagram', 'covered', ['gear-main'], 'Figure shown.'),
+  C('14.6', 'Latch lever details', 'covered', ['gear-main'], 'Figure shown.'),
+  C('14.7', 'Installing landing gear safety pin', 'covered', ['gear-warn'], 'Figure shown.'),
 ];
