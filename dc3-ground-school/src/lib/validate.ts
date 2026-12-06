@@ -1,0 +1,49 @@
+// Integrity checks on the content, run by unit tests (and usable from a script).
+import { CHAPTERS, QUESTIONS, questionById } from '../data/course';
+import { sourceById, pdfIndex } from '../data/sources';
+import { VARIANTS } from '../data/variants';
+import type { SourceRef } from '../types';
+
+export function validateContent(): string[] {
+  const errors: string[] = [];
+  const refOk = (r: SourceRef, where: string) => {
+    const d = sourceById(r.doc);
+    if (!d) return errors.push(`${where}: unknown source ${r.doc}`);
+    if (pdfIndex(d, r.page) == null) errors.push(`${where}: page ${r.page} does not map into ${r.doc}`);
+  };
+  const ids = new Set<string>();
+  for (const q of QUESTIONS) {
+    if (ids.has(q.id)) errors.push(`duplicate question id ${q.id}`);
+    ids.add(q.id);
+    if (!q.choices.some((c) => c.id === q.answer)) errors.push(`${q.id}: answer not among choices`);
+    if (new Set(q.choices.map((c) => c.id)).size !== q.choices.length) errors.push(`${q.id}: duplicate choice ids`);
+    if (new Set(q.choices.map((c) => c.text)).size !== q.choices.length) errors.push(`${q.id}: duplicate choice text`);
+    if (!VARIANTS[q.variant]) errors.push(`${q.id}: unknown variant`);
+    if (!CHAPTERS.some((c) => c.id === q.chapter)) errors.push(`${q.id}: unknown chapter ${q.chapter}`);
+    if (!q.objective || !q.rationale) errors.push(`${q.id}: missing objective/rationale`);
+    refOk(q.source, q.id);
+  }
+  const pageIds = new Set<string>();
+  for (const ch of CHAPTERS) {
+    if (!VARIANTS[ch.variant]) errors.push(`${ch.id}: unknown variant`);
+    for (const l of ch.lessons)
+      for (const p of l.pages) {
+        if (pageIds.has(p.id)) errors.push(`duplicate page id ${p.id}`);
+        pageIds.add(p.id);
+        if (p.type === 'check') {
+          for (const id of p.questionIds) {
+            const q = questionById(id);
+            if (!q) errors.push(`${p.id}: unknown question ${id}`);
+            else if (q.chapter !== ch.id) errors.push(`${p.id}: question ${id} belongs to ${q.chapter}`);
+          }
+        } else {
+          if (!p.sources.length) errors.push(`${p.id}: teaching page without a source`);
+          p.sources.forEach((s) => refOk(s, p.id));
+          p.facts?.forEach((f) => refOk(f.source, p.id));
+          if (p.figure?.kind === 'schematic') p.figure.hotspots.forEach((h) => refOk(h.source, p.id));
+          if (p.figure?.kind === 'manual-figure') refOk(p.figure.source, p.id);
+        }
+      }
+  }
+  return errors;
+}

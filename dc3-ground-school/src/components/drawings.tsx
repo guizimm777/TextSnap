@@ -1,0 +1,65 @@
+// Schematic drawings. Each is drawn only from relationships stated in the source
+// text (which spar, which panel); none claims physical dimensions. Coordinates use
+// a 1000 × 600 box so hotspot percentages map directly (x% × 10, y% × 6).
+import type { FC } from 'react';
+
+type D = FC<{ highlight?: string | null }>;
+
+const hl = (on: boolean) => (on ? 'var(--hl)' : undefined);
+
+const FuelTanksPlan: D = ({ highlight }) => (
+  <svg viewBox="0 0 1000 600" className="drawing" role="img" aria-label="Plan view of the wing center section with four fuel tanks">
+    <text x="500" y="40" textAnchor="middle" className="d-note">FORWARD ↑</text>
+    {/* wing center section */}
+    <rect x="80" y="170" width="840" height="320" rx="20" className="d-struct" />
+    {/* fuselage */}
+    <rect x="440" y="60" width="120" height="520" rx="50" className="d-body" />
+    <text x="500" y="330" textAnchor="middle" className="d-label" transform="rotate(-90 500 330)">FUSELAGE</text>
+    {/* nacelles */}
+    <rect x="150" y="90" width="70" height="440" rx="30" className="d-body" />
+    <rect x="780" y="90" width="70" height="440" rx="30" className="d-body" />
+    <text x="185" y="80" textAnchor="middle" className="d-note">L nacelle</text>
+    <text x="815" y="80" textAnchor="middle" className="d-note">R nacelle</text>
+    {/* spars */}
+    {[[198, 'fs', 'front spar'], [330, 'cs', 'center spar'], [462, 'rs', 'rear spar']].map(([y, id, t]) => (
+      <g key={id as string}>
+        <line x1="80" x2="920" y1={y as number} y2={y as number} className="d-spar" stroke={hl(highlight === id) } />
+        <text x="925" y={(y as number) - 6} className="d-note" textAnchor="end">{t as string}</text>
+      </g>
+    ))}
+    {/* tanks */}
+    <rect x="235" y="208" width="190" height="112" rx="10" className="d-tank" fill={hl(highlight === 'lm')} />
+    <rect x="575" y="208" width="190" height="112" rx="10" className="d-tank" fill={hl(highlight === 'rm')} />
+    <rect x="235" y="340" width="190" height="112" rx="10" className="d-tank aux" fill={hl(highlight === 'la')} />
+    <rect x="575" y="340" width="190" height="112" rx="10" className="d-tank aux" fill={hl(highlight === 'ra')} />
+  </svg>
+);
+
+const CockpitZones: D = ({ highlight }) => {
+  const z = (id: string, x: number, y: number, w: number, h: number, t: string) => (
+    <g key={t}>
+      <rect x={x} y={y} width={w} height={h} rx="12" className="d-zone" fill={hl(highlight === id)} />
+      <text x={x + 8} y={y + 22} className="d-note">{t}</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 1000 600" className="drawing" role="img" aria-label="Cockpit zone map">
+      {z('primer', 360, 40, 280, 160, 'Overhead console')}
+      {z('boost', 650, 20, 200, 100, 'Right overhead switch panel')}
+      {z('cap', 40, 230, 280, 200, 'Captain’s instrument panel')}
+      {z('press', 340, 230, 320, 200, 'Center instrument panel')}
+      {z('qty', 680, 230, 280, 200, 'First Officer’s instrument panel')}
+      {z('sel', 400, 440, 200, 150, 'Control pedestal')}
+      <text x="500" y="595" textAnchor="middle" className="d-note">zone map · not a panel drawing</text>
+    </svg>
+  );
+};
+
+export const DRAWINGS: Record<string, D> = {
+  fuelTanksPlan: FuelTanksPlan,
+  cockpitZones: CockpitZones,
+};
+
+export function registerDrawing(name: string, d: D) {
+  DRAWINGS[name] = d;
+}

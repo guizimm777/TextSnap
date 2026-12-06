@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# Private source manuals: copy your Dropbox PDFs here for page-accurate source links. Never committed.
+public/sources/*
+!public/sources/README.txt
+e2e/out/
