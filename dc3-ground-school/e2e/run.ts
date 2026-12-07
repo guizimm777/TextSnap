@@ -27,29 +27,25 @@ function check(cond: unknown, msg: string) {
   else { failures++; console.log(`  ✗ ${msg}`); }
 }
 
-// Fake speech engine: records what is speaking, so the tests can prove that
-// navigation stops audio and that two utterances never overlap.
+// Fake audio element: records which clips play, so the tests can prove that
+// navigation stops audio and that two clips never overlap.
 const speechMock = () => {
   const w = window as any;
-  const log: any = { active: 0, maxActive: 0, spoken: [] as string[], cancels: 0, current: null as any };
+  const log: any = { active: 0, maxActive: 0, spoken: [] as string[], cancels: 0 };
   w.__speech = log;
-  const synth = {
-    get speaking() { return log.active > 0; },
-    pending: false,
-    paused: false,
-    speak(u: any) {
-      log.spoken.push(u.text); if (log.active === 0) { log.active = 1; } log.maxActive = Math.max(log.maxActive, log.active); log.current = u; // a queue of sentences is still one track
-    },
-    cancel() {
-      log.cancels++;
-      const u = log.current; log.current = null;
-      if (log.active > 0) { log.active = 0; u?.onend?.(); }
-    },
-    pause() { this.paused = true; },
-    resume() { this.paused = false; },
-    getVoices() { return []; },
-  };
-  Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  class FakeAudio {
+    src: string; playing = false; paused = true; playbackRate = 1;
+    onended: any = null; onerror: any = null;
+    constructor(src: string) { this.src = src; }
+    play() {
+      if (!this.playing) { this.playing = true; this.paused = false; log.active++; log.maxActive = Math.max(log.maxActive, log.active); log.spoken.push(this.src); }
+      return Promise.resolve();
+    }
+    pause() {
+      if (this.playing) { this.playing = false; this.paused = true; log.active--; log.cancels++; }
+    }
+  }
+  w.Audio = FakeAudio;
 };
 
 async function newPage(browser: Browser, viewport: { width: number; height: number }, touch: boolean) {
@@ -150,7 +146,7 @@ async function testNarration(page: Page) {
   s = await st();
   const qid = flatPages(fuel)[qIdx].qid!;
   const rationale = questionById(qid)!.rationale;
-  check(!s.s.spoken.some((t: string) => t.includes(rationale.slice(0, 40))), 'Narration on a question page does not reveal the rationale');
+  check(s.s.spoken.length > 0 && !s.s.spoken.some((t: string) => t.includes(`r_${qid}.mp3`)), 'Narration on a question page does not reveal the explanation');
   await page.getByTestId('narr-toggle').click();
 }
 

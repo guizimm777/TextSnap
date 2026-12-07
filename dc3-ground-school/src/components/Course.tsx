@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CHAPTERS, questionById } from '../data/course';
 import { chapterById, flatPages, narrationText } from '../lib/course';
-import { narrator } from '../lib/narration';
+import { narrator, questionClips } from '../lib/narration';
 import { go, href, parse } from '../lib/route';
 import { getProgress, load, save, setProgress } from '../lib/storage';
 import { choiceOrder } from '../lib/quiz';
@@ -53,8 +53,9 @@ export default function Course({ chapterId, pageIndex }: { chapterId: string; pa
       ? `${question.stem} ${order.map((id, i) => `${String.fromCharCode(65 + i)}: ${question.choices.find((c) => c.id === id)!.text}.`).join(' ')}`
       : '';
 
+  const clips = fp.page.type === 'teach' ? [fp.key] : question ? questionClips(question.id, order, false) : [];
   useEffect(() => {
-    if (narrator.enabled) narrator.play(fp.key, text);
+    if (narrator.enabled) narrator.play(fp.key, clips);
     return () => narrator.stop(); // changing pages always stops the previous audio
   }, [fp.key]);
 
@@ -110,7 +111,7 @@ export default function Course({ chapterId, pageIndex }: { chapterId: string; pa
         <button className="tb-btn" onClick={() => setMenu(true)} aria-haspopup="dialog" data-testid="menu-btn">☰ Chapter menu</button>
       </TopBar>
 
-      <NarrationBar pageKey={fp.key} text={text} transcriptOpen={transcript} onTranscript={() => setTranscript(!transcript)} />
+      <NarrationBar pageKey={fp.key} text={text} clips={clips} transcriptOpen={transcript} onTranscript={() => setTranscript(!transcript)} />
       {transcript && text && (
         <aside className="transcript" aria-label="Transcript" data-testid="transcript">
           <strong>Transcript</strong>

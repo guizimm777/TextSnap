@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CHAPTERS, QUESTIONS, questionById } from '../data/course';
 import { choiceOrder, pickQuestions, score, type Session } from '../lib/quiz';
 import { getMissed, load, recordAttempt, remove, save } from '../lib/storage';
-import { narrator } from '../lib/narration';
+import { narrator, questionClips } from '../lib/narration';
 import TopBar from './TopBar';
 import QuestionCard from './QuestionCard';
 import NarrationBar from './NarrationBar';
@@ -121,7 +121,7 @@ function Runner({ session, setSession, onExit }: { session: Session; setSession:
   const text = `${q.stem} ${order.map((id, i) => `${String.fromCharCode(65 + i)}: ${q.choices.find((c) => c.id === id)!.text}.`).join(' ')}` + (revealed ? ` ${q.rationale}` : '');
 
   useEffect(() => {
-    if (narrator.enabled) narrator.play('q:' + qid, text);
+    if (narrator.enabled) narrator.play('q:' + qid, questionClips(qid, order, false));
     return () => narrator.stop();
   }, [qid]);
 
@@ -165,7 +165,7 @@ function Runner({ session, setSession, onExit }: { session: Session; setSession:
       >
         <button className="tb-btn" onClick={onExit}>Pause &amp; exit</button>
       </TopBar>
-      <NarrationBar pageKey={'q:' + qid} text={text} transcriptOpen={transcript} onTranscript={() => setTranscript(!transcript)} />
+      <NarrationBar pageKey={'q:' + qid} text={text} clips={questionClips(qid, order, revealed)} transcriptOpen={transcript} onTranscript={() => setTranscript(!transcript)} />
       {transcript && <aside className="transcript"><strong>Transcript</strong><p>{text}</p></aside>}
       <main className="page" data-mode={session.mode}>
         <QuestionCard

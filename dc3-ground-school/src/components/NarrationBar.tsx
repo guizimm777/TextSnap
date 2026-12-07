@@ -1,28 +1,21 @@
 import { useEffect, useState } from 'react';
-import { load, save } from '../lib/storage';
-import { narrator, pickVoice, voicesEn } from '../lib/narration';
+import { narrator } from '../lib/narration';
+import { VOICES } from '../data/narrationVoices';
 
 /** Persistent narration controls. Narration never blocks navigation. */
-export default function NarrationBar({ pageKey, text, transcriptOpen, onTranscript }: {
-  pageKey: string; text: string; transcriptOpen: boolean; onTranscript: () => void;
+export default function NarrationBar({ pageKey, text, clips, transcriptOpen, onTranscript }: {
+  pageKey: string; text: string; clips: string[]; transcriptOpen: boolean; onTranscript: () => void;
 }) {
-  const [s, setS] = useState({ enabled: narrator.enabled, state: narrator.state, key: narrator.key as string | null });
+  const [s, setS] = useState({ enabled: narrator.enabled, state: narrator.state, key: narrator.key as string | null, missing: false });
   useEffect(() => narrator.subscribe(setS) as unknown as () => void, []);
-  const [voices, setVoices] = useState(voicesEn());
-  const [voiceId, setVoiceId] = useState(pickVoice()?.voiceURI ?? '');
-  const [rate, setRate] = useState(load<number>('narrRate', 0.95));
-  useEffect(() => {
-    if (!narrator.supported) return;
-    const u = () => { setVoices(voicesEn()); setVoiceId(pickVoice()?.voiceURI ?? ''); };
-    window.speechSynthesis.addEventListener?.('voiceschanged', u);
-    return () => window.speechSynthesis.removeEventListener?.('voiceschanged', u);
-  }, []);
+  const [voiceId, setVoiceId] = useState(narrator.voice);
+  const [rate, setRate] = useState(narrator.rate);
   const playingHere = s.key === pageKey;
 
   const toggle = () => {
     const on = !s.enabled;
     narrator.setEnabled(on);
-    if (on && text) narrator.play(pageKey, text); // the click is the user gesture browsers require
+    if (on && clips.length) narrator.play(pageKey, clips); // the click is the user gesture browsers require
   };
 
   return (
@@ -32,26 +25,25 @@ export default function NarrationBar({ pageKey, text, transcriptOpen, onTranscri
       </button>
       <button
         className="narr-btn"
-        disabled={!text}
-        onClick={() => (playingHere && s.state === 'playing' ? narrator.pause() : playingHere && s.state === 'paused' ? narrator.resume() : narrator.play(pageKey, text))}
+        disabled={!clips.length}
+        onClick={() => (playingHere && s.state === 'playing' ? narrator.pause() : playingHere && s.state === 'paused' ? narrator.resume() : narrator.play(pageKey, clips))}
         aria-label={playingHere && s.state === 'playing' ? 'Pause' : 'Play'}
         data-testid="narr-play"
       >
         {playingHere && s.state === 'playing' ? '❚❚ Pause' : '▶ Play'}
       </button>
-      <button className="narr-btn" disabled={!text} onClick={() => narrator.play(pageKey, text)} aria-label="Replay" data-testid="narr-replay">↺ Replay</button>
-      <button className={`narr-btn ${transcriptOpen ? 'on' : ''}`} onClick={onTranscript} aria-pressed={transcriptOpen} disabled={!text}>Transcript</button>
-      {voices.length > 1 && (
-        <select className="narr-voice" aria-label="Narration voice" value={voiceId} data-testid="narr-voice"
-          onChange={(e) => { save('narrVoice', e.target.value); setVoiceId(e.target.value); if (text) narrator.play(pageKey, text); }}>
-          {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}
-        </select>
-      )}
-      <select className="narr-voice" aria-label="Narration speed" value={rate} data-testid="narr-rate"
-        onChange={(e) => { const r = Number(e.target.value); save('narrRate', r); setRate(r); if (text) narrator.play(pageKey, text); }}>
-        {[0.8, 0.95, 1.1, 1.25].map((r) => <option key={r} value={r}>{r === 0.95 ? 'Normal speed' : `${r}×`}</option>)}
+      <button className="narr-btn" disabled={!clips.length} onClick={() => narrator.play(pageKey, clips)} aria-label="Replay" data-testid="narr-replay">↺ Replay</button>
+      <button className={`narr-btn ${transcriptOpen ? 'on' : ''}`} onClick={onTranscript} aria-pressed={transcriptOpen} disabled={!clips.length}>Transcript</button>
+      <select className="narr-voice" aria-label="Narration voice" value={voiceId} data-testid="narr-voice"
+        onChange={(e) => { narrator.setVoice(e.target.value); setVoiceId(e.target.value); if (clips.length) narrator.play(pageKey, clips); }}>
+        {VOICES.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
       </select>
-      {!narrator.supported && <span className="muted small">Speech not available in this browser</span>}
+      <select className="narr-voice" aria-label="Narration speed" value={rate} data-testid="narr-rate"
+        onChange={(e) => { const r = Number(e.target.value); narrator.setRate(r); setRate(r); }}>
+        {[0.85, 1, 1.15, 1.3].map((r) => <option key={r} value={r}>{r === 1 ? 'Normal speed' : `${r}×`}</option>)}
+      </select>
+      {s.missing && <span className="muted small" role="status">Narration audio for this page is not available.</span>}
+      
     </div>
   );
 }

@@ -8,3 +8,8 @@ e2e/out/
 # Figures extracted from the private manuals (npm run figures). Never committed.
 public/figures/*
 !public/figures/README.txt
+
+# Narration audio (generated; see scripts/make-audio.md)
+public/audio/*
+narration-texts.json
+audio/
