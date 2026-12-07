@@ -10,7 +10,28 @@ import { VOICES } from '../data/narrationVoices';
 type State = 'idle' | 'playing' | 'paused';
 type Listener = (s: { enabled: boolean; state: State; key: string | null; missing: boolean }) => void;
 
-export const clipUrl = (voice: string, clip: string) => `./audio/${voice}/${clip.replaceAll(':', '_')}.mp3`;
+// Clips are stored as one pack of concatenated MP3s per chapter and voice (small
+// number of files); a clip is cut out by byte range, which is valid because each
+// clip was encoded as its own MP3.
+interface PackIndex { packs: Record<string, string>; clips: Record<string, [string, number, number]> }
+const indexCache = new Map<string, Promise<PackIndex>>();
+const packCache = new Map<string, Promise<ArrayBuffer>>();
+const fetchOk = (u: string) => fetch(u).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r; });
+
+async function resolveClip(voice: string, clip: string): Promise<string> {
+  const hook = (window as any).__clipUrl; // test hook
+  if (hook) return hook(voice, clip);
+  let idx = indexCache.get(voice);
+  if (!idx) indexCache.set(voice, (idx = fetchOk(`./audio/${voice}/index.json`).then((r) => r.json())));
+  const ix = await idx;
+  const c = ix.clips[clip];
+  if (!c) throw new Error('no clip');
+  const url = `./audio/${voice}/${ix.packs[c[0]]}`;
+  let pack = packCache.get(url);
+  if (!pack) packCache.set(url, (pack = fetchOk(url).then((r) => r.arrayBuffer())));
+  const buf = await pack;
+  return URL.createObjectURL(new Blob([buf.slice(c[1], c[1] + c[2])], { type: 'audio/mpeg' }));
+}
 
 class Narrator {
   enabled = load<boolean>('narration', false);
@@ -91,16 +112,20 @@ class Narrator {
     const next = (i: number) => {
       if (my !== this.token) return;
       if (i >= clips.length) return finish();
-      const a = new Audio(clipUrl(voice, clips[i]));
-      a.playbackRate = this.rate;
-      this.audio = a;
-      a.onended = () => next(i + 1);
-      a.onerror = () => {
+      resolveClip(voice, clips[i]).then((url) => {
+        if (my !== this.token) { if (url.startsWith('blob:')) URL.revokeObjectURL(url); return; }
+        const a = new Audio(url);
+        a.playbackRate = this.rate;
+        this.audio = a;
+        const free = () => { if (url.startsWith('blob:')) URL.revokeObjectURL(url); };
+        a.onended = () => { free(); next(i + 1); };
+        a.onerror = () => { free(); if (my !== this.token) return; this.missing = true; finish(); };
+        a.play().catch(() => { if (my === this.token) finish(); }); // blocked by autoplay policy
+      }, () => {
         if (my !== this.token) return;
         this.missing = true;
         finish();
-      };
-      a.play().catch(() => { if (my === this.token) finish(); }); // blocked by autoplay policy
+      });
     };
     this.state = 'playing';
     this.emit();

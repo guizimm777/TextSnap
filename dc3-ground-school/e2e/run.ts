@@ -46,6 +46,7 @@ const speechMock = () => {
     }
   }
   w.Audio = FakeAudio;
+  w.__clipUrl = (_v: string, c: string) => Promise.resolve(`mock://${c.replaceAll(':', '_')}.mp3`);
 };
 
 async function newPage(browser: Browser, viewport: { width: number; height: number }, touch: boolean) {
