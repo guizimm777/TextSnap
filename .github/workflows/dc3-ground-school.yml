@@ -1,0 +1,84 @@
+# DC-3 ground school: test on every push, and publish to /dc3/ when main changes.
+# Live at https://guizimm777.github.io/TextSnap/dc3/ (GitHub Pages serves main as-is).
+name: DC-3 ground school
+
+on:
+  push:
+    paths: ['dc3-ground-school/**', '.github/workflows/dc3-ground-school.yml']
+  pull_request:
+    paths: ['dc3-ground-school/**', '.github/workflows/dc3-ground-school.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: dc3-ground-school-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: dc3-ground-school
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dc3-ground-school/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dc3-dist
+          path: dc3-ground-school/dist
+
+  # Browser tests. Some checks need the manual pictures, which are not in the repo,
+  # so this job reports but does not block the publish.
+  e2e:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dc3-ground-school/package-lock.json
+      - run: npm ci
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run e2e
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dc3-dist
+          path: dc3-new
+      - name: Replace dc3/ with the new build (keeps any narration audio already published)
+        run: |
+          mkdir -p dc3
+          keep=$(mktemp -d)
+          [ -d dc3/audio ] && mv dc3/audio "$keep/audio" || true
+          rm -rf dc3 && mv dc3-new dc3
+          [ -d "$keep/audio" ] && rm -rf dc3/audio && mv "$keep/audio" dc3/audio || true
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A dc3
+          git diff --cached --quiet && echo "No change" && exit 0
+          git commit -m "Publish DC-3 ground school build [skip ci]"
+          git push

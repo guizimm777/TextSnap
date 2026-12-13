@@ -157,3 +157,14 @@ See COVERAGE.md for the full list. In short:
   N2805J, the N143D worksheet pages) are excluded by design.
 - The emergency checklist refers several procedures to a “Pilot's Handbook,
   Chapter 1” and “POM”, which are not in the source set.
+
+## Deployment (GitHub Pages)
+
+`.github/workflows/dc3-ground-school.yml` runs the unit tests and the build on every push,
+and when `main` changes it publishes the build into `dc3/`, served at
+https://guizimm777.github.io/TextSnap/dc3/ (the existing GitHub Pages site for this repo).
+
+Workflow: edit with Claude Code on a branch, check the CI result, merge to `main`, and the
+site updates by itself. The manual pictures and narration audio are not in git; to show
+them on the live site, generate them (`npm run figures`, `scripts/make-audio.md`) and
+commit the results under `dc3/figures/` and `dc3/audio/` once; later publishes keep `dc3/audio/`.
