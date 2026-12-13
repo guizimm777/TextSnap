@@ -67,13 +67,13 @@ jobs:
         with:
           name: dc3-dist
           path: dc3-new
-      - name: Replace dc3/ with the new build (keeps any narration audio already published)
+      - name: Replace dc3/ with the new build (keeps narration audio and figures already published)
         run: |
           mkdir -p dc3
           keep=$(mktemp -d)
-          [ -d dc3/audio ] && mv dc3/audio "$keep/audio" || true
+          for d in audio figures; do [ -d dc3/$d ] && mv dc3/$d "$keep/$d" || true; done
           rm -rf dc3 && mv dc3-new dc3
-          [ -d "$keep/audio" ] && rm -rf dc3/audio && mv "$keep/audio" dc3/audio || true
+          for d in audio figures; do [ -d "$keep/$d" ] && rm -rf dc3/$d && mv "$keep/$d" dc3/$d || true; done
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"

@@ -167,4 +167,4 @@ https://guizimm777.github.io/TextSnap/dc3/ (the existing GitHub Pages site for t
 Workflow: edit with Claude Code on a branch, check the CI result, merge to `main`, and the
 site updates by itself. The manual pictures and narration audio are not in git; to show
 them on the live site, generate them (`npm run figures`, `scripts/make-audio.md`) and
-commit the results under `dc3/figures/` and `dc3/audio/` once; later publishes keep `dc3/audio/`.
+commit the results under `dc3/figures/` and `dc3/audio/` once; later publishes keep both folders.
