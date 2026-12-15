@@ -89,6 +89,7 @@ export type Page =
       narration?: string; // defaults to title + body + bullets
       variant?: Variant;
       review?: string; // open technical question for an instructor
+      varies?: string; // value that differs between manuals or airplanes
     }
   | {
       type: 'check';

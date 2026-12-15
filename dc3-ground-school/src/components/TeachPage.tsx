@@ -50,6 +50,11 @@ export default function TeachPage({ page }: { page: Extract<Page, { type: 'teach
       {showFigure && page.figure && <Figure f={page.figure} />}
       {Sim && <Sim />}
       {!Sim && page.sim && STEP_SCHEMATICS[page.sim] && <StepSchematic id={page.sim} />}
+      {page.varies && (
+        <div className="review varies" data-testid="varies-note">
+          <strong>May differ between airplanes:</strong> {page.varies}
+        </div>
+      )}
       {page.review && (
         <div className="review" data-testid="review-note">
           <strong>Needs instructor review:</strong> {page.review}

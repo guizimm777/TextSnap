@@ -82,7 +82,8 @@ export const hydraulicsChapter: Chapter = {
           sources: [S('13.2', 'Emergency Hand Pump'), S('13.2', 'Hydraulic Star Valve')],
         },
         {
-          type: 'teach', id: 'hyd-8', title: 'Regulator and relief valve',
+          type: 'teach', id: 'hyd-8',
+          varies: 'Hydraulic pressures might differ between airplanes and manuals: the GTM regulator is 950 ± 50 psi, other manuals give 600–875 or 650–850 psi. Use the values of the airplane you fly.', title: 'Regulator and relief valve',
           body: ['The pressure regulator holds pump-supplied pressure at 950 ± 50 psi. If the regulator fails, the relief valve keeps pressure from exceeding 1100 ± 50 psi.'],
           sources: [S('13.2', 'Pressure Regulator'), S('13.2', 'System Relief Valve')],
         },
@@ -153,7 +154,8 @@ export const hydraulicsChapter: Chapter = {
           sources: [S('13.4', 'Emergency Hand Pump Use')],
         },
         {
-          type: 'teach', id: 'hyd-16', title: 'Hydraulic limits',
+          type: 'teach', id: 'hyd-16',
+          varies: 'Hydraulic limits might differ between airplanes and manuals. Use the values of the airplane you fly.', title: 'Hydraulic limits',
           body: ['Know these values:'],
           facts: [
             { item: 'Normal system pressure (max)', value: '950 ± 50 psi', source: S('13.4', 'Limitations') },

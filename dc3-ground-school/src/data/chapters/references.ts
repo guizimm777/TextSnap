@@ -106,7 +106,8 @@ export const referencesChapter: Chapter = {
       title: 'Where they differ',
       pages: [
         {
-          type: 'teach', id: 'refs-5', title: 'Engine power and temperatures',
+          type: 'teach', id: 'refs-5',
+          varies: 'Other manuals and other DC-3s differ on this: engine model (R-1830 variant and supercharger), power settings, temperature limits, tank and system capacities, pressures and weights depend on the individual airplane and its equipment. Use these numbers for this course and check the limitations of the airplane you fly.', title: 'Engine power and temperatures',
           body: ['Both documents describe Pratt & Whitney R-1830 engines, but the numbers are not identical.'],
           facts: [
             { item: 'Takeoff power · GTM', value: '48 in. / 2700 RPM, 1200 BHP, 1 minute', source: PERF('19.3', 'Limitations · Powerplant') },
@@ -120,7 +121,8 @@ export const referencesChapter: Chapter = {
           sources: [PERF('19.3', 'Limitations · Powerplant'), P('6'), P('7'), C('1-4', 'Supercharger')],
         },
         {
-          type: 'teach', id: 'refs-6', title: 'Oil, hydraulics, brakes and electrical',
+          type: 'teach', id: 'refs-6',
+          varies: 'Other manuals and other DC-3s differ on this: engine model (R-1830 variant and supercharger), power settings, temperature limits, tank and system capacities, pressures and weights depend on the individual airplane and its equipment. Use these numbers for this course and check the limitations of the airplane you fly.', title: 'Oil, hydraulics, brakes and electrical',
           body: ['Several system values depend on the exact build of the airplane.'],
           facts: [
             { item: 'Oil tank · GTM', value: '29 gal tank; 32 gal total system capacity', source: OIL('6.4', 'Oil System - General') },
@@ -138,7 +140,8 @@ export const referencesChapter: Chapter = {
           sources: [OIL('6.4', 'Oil System - General'), HYD('13.4', 'Limitations'), P('15'), P('16'), C('Section I', 'Hydraulic Power Supply System')],
         },
         {
-          type: 'teach', id: 'refs-7', title: 'Weights, CG and equipment',
+          type: 'teach', id: 'refs-7',
+          varies: 'Other manuals and other DC-3s differ on this: engine model (R-1830 variant and supercharger), power settings, temperature limits, tank and system capacities, pressures and weights depend on the individual airplane and its equipment. Use these numbers for this course and check the limitations of the airplane you fly.', title: 'Weights, CG and equipment',
           body: ['Weight limits and equipment vary with the operator and the model.'],
           facts: [
             { item: 'Maximum takeoff / landing weight · GTM', value: '25,200 lb / 25,200 lb', source: WB('18.2', 'Structural Weight Limits') },

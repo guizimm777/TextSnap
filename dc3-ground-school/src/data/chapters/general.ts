@@ -20,7 +20,8 @@ export const generalChapter: Chapter = {
       title: 'The airplane',
       pages: [
         {
-          type: 'teach', id: 'gen-1', title: 'Douglas DC-3 at a glance',
+          type: 'teach', id: 'gen-1',
+          varies: 'Engine model differs between DC-3s and C-47s: the R-1830-92 here is the GTM configuration. Other C-47 airplanes use the -90C (two-speed supercharger) or -90D, and some airline airplanes have S1C3G engines. Check the airplane you fly.', title: 'Douglas DC-3 at a glance',
           body: [
             'The DC-3 is an all-metal, low-wing twin. This course follows the configuration in the Ground Training Manual: two Pratt & Whitney R-1830-92 engines, each rated by the manual at 1200 shaft horsepower.',
             'It is certified for day and night operations under VFR or IFR.',

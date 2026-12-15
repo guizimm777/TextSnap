@@ -39,7 +39,8 @@ export const weightChapter: Chapter = {
           sources: [S('18.2', 'Operation'), S('18.2', 'Limitations')],
         },
         {
-          type: 'teach', id: 'wb-3', title: 'Structural weight limits',
+          type: 'teach', id: 'wb-3',
+          varies: 'Structural weights might differ between airplanes and manuals (for example 24,400 lb maximum landing weight in one airline guide, 26,000 lb design gross weight in the C-47 manual). Use the limits of the airplane you fly.', title: 'Structural weight limits',
           body: ['Both structural limits are the same weight.'],
           facts: [
             { item: 'Maximum takeoff weight', value: '25,200 lb', source: S('18.2', 'Structural Weight Limits') },
@@ -66,7 +67,8 @@ export const weightChapter: Chapter = {
       title: 'Balance',
       pages: [
         {
-          type: 'teach', id: 'wb-5', title: 'CG limits',
+          type: 'teach', id: 'wb-5',
+          varies: 'CG limits might differ between airplanes, operators and manuals (11–28 % MAC in the GTM, 20–26.5 % in one airline guide). Use the limits of the airplane you fly.', title: 'CG limits',
           body: ['Center of gravity limits are given in percent of mean aerodynamic chord (% MAC).'],
           facts: [
             { item: 'Forward CG limit', value: '11.0 % MAC', source: S('18.2', 'Balance Limitations') },

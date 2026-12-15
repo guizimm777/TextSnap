@@ -21,7 +21,8 @@ export const enginesChapter: Chapter = {
       title: 'The R-1830-92',
       pages: [
         {
-          type: 'teach', id: 'eng-1', title: 'Twin-row radial',
+          type: 'teach', id: 'eng-1',
+          varies: "Engine model and power ratings differ between airplanes. The R-1830-92 is this course's configuration; other manuals list the -90C, -90D and S1C3G.", title: 'Twin-row radial',
           body: [
             'Each engine is an air-cooled, twin-row radial Pratt & Whitney R-1830-92: 14 cylinders, 1830 cubic inches total displacement.',
             'Each has a Bendix Scintilla high-tension ignition system and a Bendix Stromberg carburetor.',
@@ -126,7 +127,8 @@ export const enginesChapter: Chapter = {
           review: 'Discrepancy: GTM 13.3 says to place the control in the OPEN/OFF position per the Shutdown Checklist and not to leave it in OPEN. Follow your aircraft’s checklist.',
         },
         {
-          type: 'teach', id: 'eng-11', title: 'Cylinder head temperature',
+          type: 'teach', id: 'eng-11',
+          varies: 'Cylinder head temperature limits might differ between airplanes and manuals: the GTM red line is 245 °C, a 1952 airline guide gives 260 °C. Use the limits of the airplane you fly.', title: 'Cylinder head temperature',
           body: [
             'CHT is measured on cylinder No. 13 of the left engine and cylinder No. 3 of the right engine.',
             'Adjust the cowl flaps to keep CHT in the desired 90–220 °C range.',
@@ -154,7 +156,8 @@ export const enginesChapter: Chapter = {
           sources: [S('6.6', 'Power Settings')],
         },
         {
-          type: 'teach', id: 'eng-13', title: 'Takeoff power',
+          type: 'teach', id: 'eng-13',
+          varies: 'Takeoff power might differ between airplanes and manuals: the GTM gives 48 in. / 2700 RPM, a 1952 airline guide gives 47 in. / 2750 RPM. Use the limits of the airplane you fly.', title: 'Takeoff power',
           body: [
             'Maximum takeoff manifold pressure, 48 in., may be used regardless of ambient conditions with the mixture in AUTO RICH. It is limited to 1 minute at 2700 ± 25 RPM.',
             '42 in. is the standard takeoff setting; use it to preserve engine life when weight and runway length are not limiting. Mixture leaning is not permitted for takeoff.',
@@ -162,7 +165,8 @@ export const enginesChapter: Chapter = {
           sources: [S('6.6', 'Power Settings'), S('6.7', 'Limitations')],
         },
         {
-          type: 'teach', id: 'eng-14', title: 'Power ratings',
+          type: 'teach', id: 'eng-14',
+          varies: 'Power ratings and temperatures might differ between engine models and airplanes. Use the limits of the airplane you fly.', title: 'Power ratings',
           body: ['Engine ratings from the limitations page:'],
           facts: [
             { item: 'Max takeoff (1200 HP)', value: '48 in. / 2700 ± 25 RPM, 1 min', source: S('6.7', 'Limitations') },
@@ -259,7 +263,8 @@ export const oilChapter: Chapter = {
           sources: [S('6.4', 'Oil System - General'), S('6.10', undefined, 'DC-3 Oil System'), S('6.11', undefined, 'Oil System Diagram')],
         },
         {
-          type: 'teach', id: 'oil-2', title: 'Oil tank and filler',
+          type: 'teach', id: 'oil-2',
+          varies: 'Oil tank size and the feathering reserve differ between manuals and airplanes (29 gal tank in the GTM; other manuals give 2 to 3 gal reserved for feathering). Use the figures for the airplane you fly.', title: 'Oil tank and filler',
           body: [
             'A 29-gallon aluminum oil tank sits in each nacelle aft of the firewall, vented to the engine accessory case.',
             'The filler neck is reached from the top inboard side of the nacelle. Before flight, check that the oil level is close to the top of the filler neck.',
@@ -268,7 +273,8 @@ export const oilChapter: Chapter = {
           sources: [S('6.4', 'Oil Tanks'), S('6.5', 'Oil Filler Neck'), S('6.5', 'Oil Quantity Check')],
         },
         {
-          type: 'teach', id: 'oil-3', title: 'The standpipe and the feathering reserve',
+          type: 'teach', id: 'oil-3',
+          varies: 'The feathering reserve might differ between airplanes and manuals (about 2 to 3 gal). Use the figures for the airplane you fly.', title: 'The standpipe and the feathering reserve',
           body: [
             'Engine oil is drawn from a standpipe inside the tank; propeller feathering oil is drawn from the bottom of the tank.',
             'So if a leak drains the engine oil, 2.8 gallons are left below the standpipe for feathering. Below 2.8 gallons, no oil is available to lubricate the engine.',
@@ -324,7 +330,8 @@ export const oilChapter: Chapter = {
           review: 'Discrepancy: GTM 6.6 says the low oil pressure light comes on below 40 psi; the limitations on GTM 6.7 and the warning systems chapter (GTM 4.2, ≈10 psi) list it at 10 psi. Resolve against the aircraft’s AFM.',
         },
         {
-          type: 'teach', id: 'oil-9', title: 'Oil limits',
+          type: 'teach', id: 'oil-9',
+          varies: 'Oil quantities and temperatures might differ between airplanes and manuals. Use the limits of the airplane you fly.', title: 'Oil limits',
           body: ['Oil quantity, pressure and temperature limits:'],
           facts: [
             { item: 'Minimum quantity for dispatch', value: '29 gal', source: S('6.7', 'Oil Quantity Limits') },

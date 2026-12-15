@@ -153,7 +153,8 @@ export const gearChapter: Chapter = {
           sources: [S('14.3', 'Parking Brakes'), S('14.4', 'Parking Brake')],
         },
         {
-          type: 'teach', id: 'gear-14', title: 'Gear and brake limits',
+          type: 'teach', id: 'gear-14',
+          varies: 'Minimum brake pressure might differ between airplanes and manuals: 500 psi in the GTM, 450 psi in a 1952 airline guide. Use the values of the airplane you fly.', title: 'Gear and brake limits',
           body: ['Two 500 psi minimums:'],
           facts: [
             { item: 'Minimum landing gear pressure for landing', value: '500 psi', source: S('14.4', 'Limitations') },
