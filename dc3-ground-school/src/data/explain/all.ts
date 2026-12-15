@@ -1,0 +1,21 @@
+// All explanation files; import this (not index.ts) to get every chapter's explanations.
+import './fuel';
+import './general';
+import './engines';
+import './oil';
+import './propeller';
+import './electrical';
+import './lighting';
+import './warning';
+import './hydraulics';
+import './gear';
+import './controls';
+import './instruments';
+import './fire';
+import './ice';
+import './environmental';
+import './weight';
+import './performance';
+import './normal';
+import './emergency';
+export { EXPLAIN } from './index';
