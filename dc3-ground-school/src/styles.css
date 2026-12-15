@@ -4,12 +4,12 @@
   --ink: #1b232c;
   --muted: #5d6874;
   --line: #d8d2c4;
-  --accent: #1f4e79;
+  --accent: #17779f;
   --accent-ink: #ffffff;
   --ok: #1d7a46;
   --no: #b3261e;
   --amber: #c77700;
-  --hl: #bcd8f4;
+  --hl: #cfeaf7;
   --fuel: #2b7bd6;
   --radius: 14px;
   --tap: 56px;
@@ -299,3 +299,7 @@ svg text.small { font-size: 14px; }
 .schem-inner:has(img.drawing) .hotspot.on { background: var(--accent); }
 .narr-voice{max-width:190px;min-height:40px;border-radius:8px;padding:0 6px}
 .review.varies { border-style: solid; border-color: var(--accent, #2b6cb0); background: rgba(43,108,176,0.07); }
+
+.fp-logo { height: 84px; width: auto; display: block; margin: 0 0 12px; mix-blend-mode: multiply; }
+.topbar-logo { height: 28px; width: auto; flex: none; }
+@media (max-width: 480px) { .topbar-logo { display: none; } }

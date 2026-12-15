@@ -21,6 +21,7 @@ export default function Home() {
   return (
     <main className="home">
       <header className="home-head">
+        <img className="fp-logo" src="./fp_aviation_logo_full.jpg" alt="FP Aviation" />
         <div className="brand">DC-3 Ground School</div>
         <p className="muted">{VARIANTS['gtm-r1830'].name}</p>
       </header>

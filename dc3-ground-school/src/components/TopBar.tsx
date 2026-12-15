@@ -8,6 +8,7 @@ export default function TopBar({ title, sub, children }: { title: ReactNode; sub
         <div className="topbar-title">{title}</div>
         {sub && <div className="topbar-sub">{sub}</div>}
       </div>
+      <img className="topbar-logo" src="./fp_aviation_logo.svg" alt="FP Aviation" />
       <div className="topbar-x">{children}</div>
     </header>
   );
