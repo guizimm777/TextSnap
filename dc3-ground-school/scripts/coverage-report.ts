@@ -27,7 +27,7 @@ w(`- **${CHAPTERS.length} chapters**, ${CHAPTERS.reduce((n, c) => n + c.lessons.
 w(`- **${QUESTIONS.length} questions** in one bank, each tied to a stated learning objective, a chapter, an aircraft variant and an exact source page`);
 w(`- **${COVERAGE.length} source topics** tracked: ` + Object.entries(stats).map(([k, v]) => `${v} ${k}`).join(', '));
 w();
-w('> **Instructor review required.** This course was built from the text of the Aviator Network DC-3 Ground Training Manual (2005) as read through the Dropbox connector. Figures, photos and diagram callouts in the PDFs could not be extracted or visually checked. Every value must be confirmed against the current AFM and the equipment of the airplane being flown, and the items under “Open technical questions” must be resolved by a qualified DC-3 instructor, before this material is used in formal training.');
+w('> **Instructor review required.** This course was built from the text of the Aviator Network DC-3 Ground Training Manual (2005) as read through the Google Drive connector. Figures, photos and diagram callouts in the PDFs could not be extracted or visually checked. Every value must be confirmed against the current AFM and the equipment of the airplane being flown, and the items under “Open technical questions” must be resolved by a qualified DC-3 instructor, before this material is used in formal training.');
 w();
 
 w('## Chapters');

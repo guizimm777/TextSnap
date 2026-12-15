@@ -1,7 +1,7 @@
 # DC-3 Ground School
 
 An interactive, tablet-first ground school for the Douglas DC-3, built from the
-DC-3 training documents in the learner's Dropbox (`/DC-3 Training Materials`).
+DC-3 training documents in the learner's Google Drive (“DC-3 Training Materials”).
 It is meant as type-rating / checkride study material.
 
 > **Not approved training material.** Everything here comes from the text of the
@@ -33,7 +33,7 @@ npm run preview      # http://localhost:4173
 ### Opening manual pages from source links
 
 Every technical page and every answer explanation has source links (for example
-“GTM 5.3 (PDF p. 3)”). By default a link opens the file in your Dropbox; go to the
+“GTM 5.3 (PDF p. 3)”). By default a link opens the file in your Google Drive; go to the
 printed page shown on the link. To have links jump straight to the exact PDF page,
 copy the PDFs from `/DC-3 Training Materials` into `public/sources/` (same file
 names) and rebuild. That folder is git-ignored so the private manuals are never committed.
@@ -126,7 +126,7 @@ from the UI:
 | `src/data/course.ts` | Chapter order and the single question bank |
 | `src/data/sims/*.ts` | Data for animated schematics and the models behind interactive sims |
 | `src/data/figures.json`, `pagePhotos.ts` | Real manual pictures (crop list) and the pages they appear on |
-| `src/data/inventory.ts`, `media.ts`, `variants.ts` | Dropbox inventory, missing assets, aircraft configurations |
+| `src/data/inventory.ts`, `media.ts`, `variants.ts` | Drive inventory, missing assets, aircraft configurations |
 | `src/components/` | UI only |
 | `src/lib/` | Progress storage, quiz engine, narration, validation |
 
@@ -153,8 +153,7 @@ See COVERAGE.md for the full list. In short:
   marked “schematic · not to scale”.
 - No 3D models: there is no verified geometry in the source set.
 - Not yet used: the pre-flight checklist, *DC-3 Questions*, and files over 5 MB (oral exam deck,
-  Hamilton Standard manual, W&B document). Tail-number-specific files (N345VJ,
-  N2805J, the N143D worksheet pages) are excluded by design.
+  Hamilton Standard manual, W&B document). Files that belong to one individual airplane are excluded by design: the course is generic.
 - The emergency checklist refers several procedures to a “Pilot's Handbook,
   Chapter 1” and “POM”, which are not in the source set.
 

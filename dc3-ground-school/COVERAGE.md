@@ -2,11 +2,11 @@
 
 Generated from the course data by `npm run coverage-report`. Do not edit by hand.
 
-- **19 chapters**, 56 lessons, 238 teaching pages, 487 screens in all
-- **249 questions** in one bank, each tied to a stated learning objective, a chapter, an aircraft variant and an exact source page
-- **216 source topics** tracked: 169 covered, 35 needs-review, 9 partial, 2 not-applicable, 1 not-covered
+- **20 chapters**, 61 lessons, 251 teaching pages, 512 screens in all
+- **261 questions** in one bank, each tied to a stated learning objective, a chapter, an aircraft variant and an exact source page
+- **227 source topics** tracked: 173 covered, 37 needs-review, 11 partial, 3 not-applicable, 3 not-covered
 
-> **Instructor review required.** This course was built from the text of the Aviator Network DC-3 Ground Training Manual (2005) as read through the Dropbox connector. Figures, photos and diagram callouts in the PDFs could not be extracted or visually checked. Every value must be confirmed against the current AFM and the equipment of the airplane being flown, and the items under “Open technical questions” must be resolved by a qualified DC-3 instructor, before this material is used in formal training.
+> **Instructor review required.** This course was built from the text of the Aviator Network DC-3 Ground Training Manual (2005) as read through the Google Drive connector. Figures, photos and diagram callouts in the PDFs could not be extracted or visually checked. Every value must be confirmed against the current AFM and the equipment of the airplane being flown, and the items under “Open technical questions” must be resolved by a qualified DC-3 instructor, before this material is used in formal training.
 
 ## Chapters
 
@@ -31,6 +31,7 @@ Generated from the course data by `npm run coverage-report`. Do not edit by hand
 | 17 | Performance and power settings | GTM-19 | 4 | 11 | 14 | 0 |
 | 18 | Normal procedures | NCL | 3 | 14 | 12 | 2 |
 | 19 | Emergency procedures | EMER | 2 | 13 | 12 | 0 |
+| 20 | Other references: where they differ | C47FM, PAA, SIMGUIDE | 5 | 13 | 12 | 3 |
 
 ## Coverage by source page
 
@@ -335,6 +336,32 @@ Printed page → PDF page. Status: covered, partial (taught in part, or figure m
 | 19.4 | 4 | Crosswind / tailwind limits | covered | gen-speeds | Same as GTM 1.4; taught in Aircraft familiarization. |
 | 19.4 | 4 | V speeds | needs-review | gen-speeds | VLO 84 here vs 126 in GTM 1.4. Others agree. |
 
+### C47FM · USAF/Navy C-47 Flight Manual, T.O. 1C-47-1 / NAVAIR 01-40NC-1 (rev. 21 Feb 1968, change 4 (Nov 1969)) · `69d52b85a1b5e.pdf`
+
+| Printed p. | PDF p. | Topic | Status | Lessons | Note |
+|---|---|---|---|---|---|
+| Section I | ? | Description (engines, oil, hydraulics, electrical) | partial | refs-differ | Compared where the GTM has a matching number. |
+| Sections III-IX | ? | Limitations, emergency procedures, systems operation, operating data | not-covered |  | Not readable: the file exceeds the Drive connector’s download limit and only the first 80 pages were available as text. |
+
+### PAA · Pan American World Airways System, Flight Instructor’s Guide: DC-3A section (rev. 31 Jul 1952 (syllabus 1 Dec 1951)) · `paa-instruct.pdf`
+
+| Printed p. | PDF p. | Topic | Status | Lessons | Note |
+|---|---|---|---|---|---|
+| 4 | 4 | Fuel system questions and capacities | covered | refs-agree |  |
+| 6-7 | ? | Engine power and temperature limits | needs-review | refs-differ | Differs from the GTM. |
+| 13-16 | ? | Brakes, hydraulics, feathering, oil | needs-review | refs-differ | Differs from the GTM. |
+| 17-18 | ? | Electrical, flotation, heating | covered | refs-differ |  |
+| 19 | 19 | Instruments and autopilot | not-covered |  | Older autopilot installation; not part of this course. |
+| 20-25 | ? | Emergency equipment, flares, oxygen, load distribution | partial | refs-differ, refs-flight | Equipment positions are airline-specific and not taught. |
+| 26-35 | ? | Instrument and type-rating syllabus | covered | refs-flight |  |
+| 36-46 | ? | Flight technique | covered | refs-flight |  |
+
+### SIMGUIDE · Simulator DC-3 operations guide (rev. InDesign file, 2022) · `DC-3-Operations-Manual.pdf`
+
+| Printed p. | PDF p. | Topic | Status | Lessons | Note |
+|---|---|---|---|---|---|
+| 1-23 | ? | Simulator operations guide | not-applicable |  | Describes a simulation, not the real airplane. |
+
 ### NCL · DC-3 Normal Checklist (rev. 2-21-05) · `NormalChecklist-050221.pdf`
 
 | Printed p. | PDF p. | Topic | Status | Lessons | Note |
@@ -399,6 +426,9 @@ Each item is also shown on its lesson page as a review note.
 - **Weight and balance → Elevator trim from CG** (`wb-10`; GTM-18 18.5): ANU/AND are not defined in the extracted text (presumably airplane nose up/down), and the table is listed in the contents under one registration. Confirm before use.
 - **Normal procedures → After start checks** (`np-5`; NCL 1, GTM-02 2.3): The checklist reads “25 volts (+1/−0)” with the battery switch off, but GTM 2.3 gives normal generator voltage as 27.7 ± 0.1 V. The intent of the 25 V check (and whether 70–90 °C oil temperature is a target or a range to wait for) should be confirmed.
 - **Normal procedures → Before takeoff and final items** (`np-9`; NCL 2, NCL 2): Before Takeoff sets the trims to “0, 0, 0”, while the paperwork records an elevator trim setting from the % MAC table. Confirm when the computed elevator trim is applied.
+- **Other references: where they differ → Engine power and temperatures** (`refs-5`; GTM-19 19.3, PAA 6, PAA 7, C47FM 1-4): Takeoff manifold pressure and RPM (48/2700 in the GTM, 47/2750 in the 1952 guide) and the CHT limit (245 vs 260 °C) differ between sources. The GTM governs for this course; confirm against the AFM of the airplane you fly. The two-speed blower applies only to some C-47 engines.
+- **Other references: where they differ → Oil, hydraulics, brakes and electrical** (`refs-6`; GTM-06 6.4, GTM-13 13.4, PAA 15, PAA 16, C47FM Section I): The three sources give different oil reserves for feathering (about 2.8 gal in the course, 2 gal in the Pan Am guide, 3 gal in the C-47 manual) and different hydraulic ranges. Use the GTM and the limitations of your airplane. Ask your instructor which values the checkride expects.
+- **Other references: where they differ → Weights, CG and equipment** (`refs-7`; GTM-18 18.2, PAA 23, PAA 18, C47FM Section I): The Pan Am guide’s CG limits are that airline’s own, on its own loading form, so they cannot be compared directly with the GTM’s % MAC limits. The steam heater is an older installation: the GTM airplane has a Janitrol combustion heater.
 
 Further source-level notes:
 
@@ -436,13 +466,15 @@ Further source-level notes:
 - GTM-19 19.4 · V speeds: VLO 84 here vs 126 in GTM 1.4. Others agree.
 - NCL 1 · Right and left engine start; After Start: 25 V bus check vs 27.7 V normal generator voltage (GTM 2.3). Unnumbered pages; PDF page inferred from page breaks in the extracted text.
 - NCL 2 · Before Takeoff; Final Items: Trims 0-0-0 vs computed elevator trim. Unnumbered pages; PDF page inferred from page breaks in the extracted text.
+- PAA 6-7 · Engine power and temperature limits: Differs from the GTM.
+- PAA 13-16 · Brakes, hydraulics, feathering, oil: Differs from the GTM.
 
 ## Missing assets
 
 - **Photos and diagrams from the GTM chapter PDFs (55 pictures: engine, cowl flaps, exhaust, oil system, fuel strainer, selector valve and placard, gauges, control pedestal, electrical, hydraulic, feathering, de-ice, heater, fire detection, vacuum and radio power diagrams, gear latch and safety pin).** They are extracted from the manuals, which are private, and the repository is public, so the images are not committed. Each one is listed with its exact page and crop in src/data/figures.json and produced locally by “npm run figures” from the PDFs in public/sources/. Some GTM pages print a caption with no picture in the PDF (cargo door unsafe, gear and fire warning lights on GTM 4.3); those cannot be extracted. *Used instead:* Without the extracted files, each page shows a “Manual figure” card that opens the exact source page.
 - **Interactive 3D models of components and installations.** No verified geometry (dimensioned drawings or photogrammetry) is available in the source set. Building 3D models would mean guessing at shapes and locations. *Used instead:* Animated 2D step-through schematics where the text establishes the flow or logic (fuel, electrical buses, feathering, hydraulics, gear, de-ice cycle, heater protection, static and vacuum systems), and labeled zone maps for locations.
 - **Recorded narration audio.** No recorded audio was supplied. *Used instead:* Browser text-to-speech reading each page’s narration script. Pages can carry an audio URL later without code changes.
-- **dc-3-oral-exam.ppt (75 MB), Hamilton Standard Propeller Training manual.pdf (56 MB), DC3 W&B Document.pdf (8.7 MB).** Larger than the 5 MB text-extraction limit of the Dropbox connector, and not yet reviewed. *Used instead:* Not used as sources yet. Listed in the source inventory for a later pass.
+- **dc-3-oral-exam.ppt (75 MB), Hamilton Standard Propeller Training manual.pdf (56 MB), DC3 W&B Document.pdf (8.7 MB).** Larger than the 10 MB download limit of the Google Drive connector, and not yet reviewed. *Used instead:* Not used as sources yet. Listed in the source inventory for a later pass.
 
 Real photos and diagrams from the GTM (listed in `src/data/figures.json`, extracted locally with `npm run figures`, never committed because the manuals are private):
 
@@ -512,20 +544,22 @@ Every manual figure referenced by a lesson has been extracted.
 | File | Kind | Scope | Status | Note |
 |---|---|---|---|---|
 | Pre-FlightChecklist-050221.pdf | checklist | generic | not-yet-used |  |
-| DC-3 - N345VJ Normal Checklist rev. original 1-2023.pdf | checklist | N345VJ | excluded-aircraft-specific | Superseded by rev. 1. |
-| DC-3 - N345VJ Normal Checklist rev. original 1-2023.docx | checklist | N345VJ | excluded-aircraft-specific |  |
-| DC-3 - N345VJ Normal Checklist rev. 1, 3-2024.pdf | checklist | N345VJ | excluded-aircraft-specific |  |
-| DC-3 - N345VJ Normal Checklist rev. 1, 3-2024.docx | checklist | N345VJ | excluded-aircraft-specific |  |
-| CHECKLIST REVISION COMPARISON - 3-2024.docx | checklist | N345VJ | excluded-aircraft-specific |  |
-| N345VJ Weight & Balance Calculator rev. original 2-3-2023.xls | weight-balance | N345VJ | excluded-aircraft-specific |  |
-| N345VJ Weight & Balance Calculator rev. original 2-3-2023.xlsx | weight-balance | N345VJ | excluded-aircraft-specific |  |
-| N2805J Weight & Balance.xls | weight-balance | N2805J | excluded-aircraft-specific | Different aircraft. |
+| Aircraft-specific normal checklist, original 1-2023.pdf | checklist | aircraft-specific | excluded-aircraft-specific | Superseded by rev. 1. |
+| Aircraft-specific normal checklist, original 1-2023.docx | checklist | aircraft-specific | excluded-aircraft-specific |  |
+| Aircraft-specific normal checklist, rev. 1 3-2024.pdf | checklist | aircraft-specific | excluded-aircraft-specific |  |
+| Aircraft-specific normal checklist, rev. 1 3-2024.docx | checklist | aircraft-specific | excluded-aircraft-specific |  |
+| CHECKLIST REVISION COMPARISON - 3-2024.docx | checklist | aircraft-specific | excluded-aircraft-specific |  |
+| Aircraft-specific weight and balance calculator 2-2023.xls | weight-balance | aircraft-specific | excluded-aircraft-specific |  |
+| Aircraft-specific weight and balance calculator 2-2023.xlsx | weight-balance | aircraft-specific | excluded-aircraft-specific |  |
+| Another aircraft-specific weight and balance sheet.xls | weight-balance | aircraft-specific | excluded-aircraft-specific | Belongs to a different individual airplane. |
 | DC3 W&B.xls 09-2022.xls | weight-balance | unknown | excluded-aircraft-specific | Aircraft-specific loading data. |
 | DC3 W&B.xls 09-2022.xlsx | weight-balance | unknown | excluded-aircraft-specific |  |
 | DC3 W&B Document.pdf | weight-balance | unknown | too-large | Over the 5 MB extraction limit. |
 | Aircraft Specification.pdf | reference | unknown | not-yet-used | Likely an individual aircraft’s specification; check before use. |
 | Hamilton Standard Propeller Training manual.pdf | reference | generic | too-large |  |
 | dc-3-oral-exam.ppt | study | generic | too-large |  |
+| DC-3-Operations-Manual.pdf | reference | generic | not-yet-used | Flight-simulator add-on guide, not a source for the real airplane. Checked: 23 pages, complete. |
+| 69d52b85a1b5e.pdf | manual | generic | too-large | USAF/Navy C-47 flight manual (T.O. 1C-47-1). Over the 10 MB download limit; only the first 80 pages were read, and used in the “Other references” chapter. |
 | DC-3 Questions.pdf | study | generic | not-yet-used |  |
 | DC-3 FAR 61.58 documentation.pdf | paperwork | generic | not-technical |  |
 | 61.58 Letter from John Boatright.pdf | paperwork | generic | not-technical |  |

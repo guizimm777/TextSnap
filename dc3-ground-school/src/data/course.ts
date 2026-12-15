@@ -18,6 +18,7 @@ import { instrumentsChapter, instrumentsQuestions, instrumentsCoverage } from '.
 import { lightingChapter, lightingQuestions, lightingCoverage, miscCoverage } from './chapters/lighting';
 import { weightChapter, weightQuestions, weightCoverage } from './chapters/weight';
 import { performanceChapter, performanceQuestions, performanceCoverage } from './chapters/performance';
+import { referencesChapter, referencesQuestions, referencesCoverage } from './chapters/references';
 import { normalChapter, emergencyChapter, procedureQuestions, procedureCoverage } from './chapters/procedures';
 
 const parts: { chapters: Chapter[]; questions: Question[]; coverage: CoverageItem[] }[] = [
@@ -38,6 +39,7 @@ const parts: { chapters: Chapter[]; questions: Question[]; coverage: CoverageIte
   { chapters: [weightChapter], questions: weightQuestions, coverage: weightCoverage },
   { chapters: [performanceChapter], questions: performanceQuestions, coverage: performanceCoverage },
   { chapters: [normalChapter, emergencyChapter], questions: procedureQuestions, coverage: procedureCoverage },
+  { chapters: [referencesChapter], questions: referencesQuestions, coverage: referencesCoverage },
 ];
 
 export const CHAPTERS: Chapter[] = parts.flatMap((p) => p.chapters);

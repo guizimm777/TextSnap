@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { dropboxUrl, localUrl, pdfIndex, sourceById } from '../data/sources';
+import { driveUrl, localUrl, pdfIndex, sourceById } from '../data/sources';
 import type { SourceRef } from '../types';
 
 // Is a local copy of the manual available in public/sources/? Checked once per file.
@@ -29,7 +29,7 @@ export default function SourceLink({ r, compact }: { r: SourceRef; compact?: boo
     if (doc) hasLocal(doc.file).then(setLocal);
   }, [doc]);
   if (!doc) return <span className="src bad">Unknown source {r.doc}</span>;
-  const url = local ? localUrl(doc, idx) : dropboxUrl(doc);
+  const url = local ? localUrl(doc, idx) : driveUrl(doc) ?? '#';
   const detail = [r.section, r.figure && `fig. “${r.figure}”`].filter(Boolean).join(' · ');
   const pageNote = idx != null && String(idx) !== r.page ? ` (PDF p. ${idx})` : '';
   return (
@@ -41,11 +41,11 @@ export default function SourceLink({ r, compact }: { r: SourceRef; compact?: boo
       data-src-doc={r.doc}
       data-src-page={r.page}
       data-pdf-page={idx ?? ''}
-      title={local ? `Opens the local copy at PDF page ${idx}` : `Opens ${doc.file} in your Dropbox; go to printed page ${r.page}${pageNote}`}
+      title={local ? `Opens the local copy at PDF page ${idx}` : `Opens ${doc.file} in Google Drive; go to printed page ${r.page}${pageNote}`}
     >
       <span className="src-page">{printed}{pageNote}</span>
       {!compact && detail && <span className="src-detail"> · {detail}</span>}
-      {!local && !compact && <span className="src-where"> · Dropbox</span>}
+      {!local && !compact && <span className="src-where"> · Google Drive</span>}
     </a>
   );
 }

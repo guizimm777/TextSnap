@@ -5,9 +5,8 @@ import type { Chapter } from '../../types';
 import { addSource } from '../sources';
 import { cov, makeQ, ref } from '../helpers';
 
-const DIR = '/DC-3 Training Materials/';
-addSource({ id: 'NCL', title: 'DC-3 Normal Checklist', file: 'NormalChecklist-050221.pdf', dropboxPath: DIR + 'NormalChecklist-050221.pdf', revision: '2-21-05', pageMap: { kind: 'identity' }, notes: 'Pages are not numbered; PDF page inferred from the extracted text.' });
-addSource({ id: 'EMER', title: 'DC-3 Memory Items / Quick Reference Procedures', file: 'DC-3-EMER-CHECKIST.pdf', dropboxPath: DIR + 'DC-3-EMER-CHECKIST.pdf', revision: '3-15-00', pageMap: { kind: 'identity' }, notes: 'Pages are not numbered; PDF page inferred from the extracted text.' });
+addSource({ id: 'NCL', title: 'DC-3 Normal Checklist', file: 'NormalChecklist-050221.pdf', revision: '2-21-05', pageMap: { kind: 'identity' }, notes: 'Pages are not numbered; PDF page inferred from the extracted text.' });
+addSource({ id: 'EMER', title: 'DC-3 Memory Items / Quick Reference Procedures', file: 'DC-3-EMER-CHECKIST.pdf', revision: '3-15-00', pageMap: { kind: 'identity' }, notes: 'Pages are not numbered; PDF page inferred from the extracted text.' });
 
 const N = ref('NCL');
 const E = ref('EMER');

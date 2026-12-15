@@ -24,7 +24,7 @@ export const MISSING_ASSETS: MissingAsset[] = [
   {
     id: 'large-files',
     what: 'dc-3-oral-exam.ppt (75 MB), Hamilton Standard Propeller Training manual.pdf (56 MB), DC3 W&B Document.pdf (8.7 MB).',
-    reason: 'Larger than the 5 MB text-extraction limit of the Dropbox connector, and not yet reviewed.',
+    reason: 'Larger than the 10 MB download limit of the Google Drive connector, and not yet reviewed.',
     usedInstead: 'Not used as sources yet. Listed in the source inventory for a later pass.',
   },
 ];

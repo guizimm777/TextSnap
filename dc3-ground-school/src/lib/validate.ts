@@ -14,7 +14,7 @@ export function validateContent(): string[] {
   const refOk = (r: SourceRef, where: string) => {
     const d = sourceById(r.doc);
     if (!d) return errors.push(`${where}: unknown source ${r.doc}`);
-    if (pdfIndex(d, r.page) == null) errors.push(`${where}: page ${r.page} does not map into ${r.doc}`);
+    if (d.pageMap.kind !== 'printed' && pdfIndex(d, r.page) == null) errors.push(`${where}: page ${r.page} does not map into ${r.doc}`);
   };
   const ids = new Set<string>();
   for (const q of QUESTIONS) {

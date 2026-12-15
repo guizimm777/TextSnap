@@ -1,6 +1,5 @@
 import type { SourceDoc } from '../types';
-
-const DIR = '/DC-3 Training Materials/';
+import { DRIVE_IDS } from './driveIds';
 
 // GTM chapters print page numbers as "<chapter>.<n>"; page <chapter>.1 is PDF page 1,
 // so the PDF index is n. Verified from the extracted text of each chapter.
@@ -8,7 +7,7 @@ const gtm = (id: string, n: number, file: string, title: string, rev: string): S
   id,
   title: `DC-3 Ground Training Manual — ${title}`,
   file,
-  dropboxPath: DIR + file,
+  driveId: DRIVE_IDS[file],
   revision: rev,
   pageMap: { kind: 'chapter', chapter: n },
 });
@@ -40,6 +39,7 @@ export const sourceById = (id: string) => SOURCES.find((s) => s.id === id);
 
 /** Register an additional source (used by data files for FTM/checklists). */
 export function addSource(doc: SourceDoc) {
+  if (!doc.driveId) doc = { ...doc, driveId: DRIVE_IDS[doc.file] };
   if (!sourceById(doc.id)) SOURCES.push(doc);
   return doc;
 }
@@ -52,13 +52,13 @@ export function pdfIndex(doc: SourceDoc, printed: string): number | null {
     if (c !== m.chapter || !Number.isFinite(n)) return null;
     return n;
   }
+  if (m.kind === 'printed') return null;
   const n = Number(printed);
   if (!Number.isFinite(n)) return null;
   return m.kind === 'identity' ? n : n + m.offset;
 }
 
-export const dropboxUrl = (doc: SourceDoc) =>
-  'https://www.dropbox.com/preview' + doc.dropboxPath.split('/').map(encodeURIComponent).join('/');
+export const driveUrl = (doc: SourceDoc) => (doc.driveId ? `https://drive.google.com/file/d/${doc.driveId}/view` : null);
 
 export const localUrl = (doc: SourceDoc, pdfPage: number | null) =>
   `${import.meta.env?.BASE_URL ?? './'}sources/${encodeURIComponent(doc.file)}${pdfPage ? `#page=${pdfPage}` : ''}`;

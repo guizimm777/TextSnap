@@ -2,7 +2,7 @@
 """Extract the real GTM photos and diagrams listed in src/data/figures.json.
 
 The manuals are private, so neither the PDFs nor the extracted images are
-committed. Copy the PDFs from Dropbox "/DC-3 Training Materials" into
+committed. Copy the PDFs from Google Drive "/DC-3 Training Materials" into
 public/sources/, then run:   npm run figures
 (needs Python 3 and PyMuPDF:  pip install pymupdf)
 

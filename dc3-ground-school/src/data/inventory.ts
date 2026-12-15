@@ -1,9 +1,10 @@
-// Inventory of /DC-3 Training Materials in the learner's Dropbox (47 files, no subfolders),
-// as listed on 2026-12-06. "use" says how the course treats each file.
+// Inventory of the "DC-3 Training Materials" folder in the learner's Google Drive,
+// first listed 2026-12-06 and re-listed 2026-12-15 (three files added). Files that belong to one
+// individual airplane are shown by description only: the course is generic. "use" says how the course treats each file.
 export interface InventoryItem {
   file: string;
   kind: 'manual' | 'checklist' | 'weight-balance' | 'study' | 'reference' | 'paperwork';
-  scope: 'generic' | 'N345VJ' | 'N2805J' | 'unknown';
+  scope: 'generic' | 'aircraft-specific' | 'unknown';
   date: string;
   size: string;
   use: 'source' | 'excluded-aircraft-specific' | 'too-large' | 'not-yet-used' | 'not-technical';
@@ -34,21 +35,21 @@ export const INVENTORY: InventoryItem[] = [
     ['GTM-17-050130-MiscSystems.pdf', '1-30-05', '55 KB'],
     ['GTM-18-050301-WtBal.pdf', '3-1-05', '245 KB'],
     ['GTM-19-050221-Performance.pdf', '2-21-05', '94 KB'],
-  ].map(([f, d, s]) => g(f, 'manual', d, s, 'source', 'Ground Training Manual chapter (text extracted via Dropbox; figures not extracted).')),
+  ].map(([f, d, s]) => g(f, 'manual', d, s, 'source', 'Ground Training Manual chapter (text extracted via the Drive connector; figures not extracted).')),
   g('FTM01.040704.pdf', 'manual', '7-4-04', '4.0 MB', 'source', 'Flight Training Manual part 1: training introduction and checkride (PTS) maneuvers. Used for the lesson explanations.'),
   g('FTM02.040704.pdf', 'manual', '7-4-04', '610 KB', 'source', 'Flight Training Manual part 2: normal procedures. Used for the lesson explanations.'),
   g('FTM03.040704.pdf', 'manual', '7-4-04', '491 KB', 'source', 'Flight Training Manual part 3: emergency procedures. Used for the lesson explanations.'),
   g('Pre-FlightChecklist-050221.pdf', 'checklist', '2-21-05', '104 KB', 'not-yet-used'),
   g('NormalChecklist-050221.pdf', 'checklist', '2-21-05', '118 KB', 'source', 'Normal procedures chapter. Pages unnumbered.'),
   g('DC-3-EMER-CHECKIST.pdf', 'checklist', '3-15-00', '114 KB', 'source', 'Emergency procedures chapter. Pages unnumbered.'),
-  g('DC-3 - N345VJ Normal Checklist rev. original 1-2023.pdf', 'checklist', '1-2023', '189 KB', 'excluded-aircraft-specific', 'Superseded by rev. 1.', 'N345VJ'),
-  g('DC-3 - N345VJ Normal Checklist rev. original 1-2023.docx', 'checklist', '1-2023', '93 KB', 'excluded-aircraft-specific', undefined, 'N345VJ'),
-  g('DC-3 - N345VJ Normal Checklist rev. 1, 3-2024.pdf', 'checklist', '3-2024', '189 KB', 'excluded-aircraft-specific', undefined, 'N345VJ'),
-  g('DC-3 - N345VJ Normal Checklist rev. 1, 3-2024.docx', 'checklist', '3-2024', '94 KB', 'excluded-aircraft-specific', undefined, 'N345VJ'),
-  g('CHECKLIST REVISION COMPARISON - 3-2024.docx', 'checklist', '3-2024', '67 KB', 'excluded-aircraft-specific', undefined, 'N345VJ'),
-  g('N345VJ Weight & Balance Calculator rev. original 2-3-2023.xls', 'weight-balance', '2-2023', '74 KB', 'excluded-aircraft-specific', undefined, 'N345VJ'),
-  g('N345VJ Weight & Balance Calculator rev. original 2-3-2023.xlsx', 'weight-balance', '2-2023', '37 KB', 'excluded-aircraft-specific', undefined, 'N345VJ'),
-  g('N2805J Weight & Balance.xls', 'weight-balance', '3-2024', '58 KB', 'excluded-aircraft-specific', 'Different aircraft.', 'N2805J'),
+  g('Aircraft-specific normal checklist, original 1-2023.pdf', 'checklist', '1-2023', '189 KB', 'excluded-aircraft-specific', 'Superseded by rev. 1.', 'aircraft-specific'),
+  g('Aircraft-specific normal checklist, original 1-2023.docx', 'checklist', '1-2023', '93 KB', 'excluded-aircraft-specific', undefined, 'aircraft-specific'),
+  g('Aircraft-specific normal checklist, rev. 1 3-2024.pdf', 'checklist', '3-2024', '189 KB', 'excluded-aircraft-specific', undefined, 'aircraft-specific'),
+  g('Aircraft-specific normal checklist, rev. 1 3-2024.docx', 'checklist', '3-2024', '94 KB', 'excluded-aircraft-specific', undefined, 'aircraft-specific'),
+  g('CHECKLIST REVISION COMPARISON - 3-2024.docx', 'checklist', '3-2024', '67 KB', 'excluded-aircraft-specific', undefined, 'aircraft-specific'),
+  g('Aircraft-specific weight and balance calculator 2-2023.xls', 'weight-balance', '2-2023', '74 KB', 'excluded-aircraft-specific', undefined, 'aircraft-specific'),
+  g('Aircraft-specific weight and balance calculator 2-2023.xlsx', 'weight-balance', '2-2023', '37 KB', 'excluded-aircraft-specific', undefined, 'aircraft-specific'),
+  g('Another aircraft-specific weight and balance sheet.xls', 'weight-balance', '3-2024', '58 KB', 'excluded-aircraft-specific', 'Belongs to a different individual airplane.', 'aircraft-specific'),
   g('DC3 W&B.xls 09-2022.xls', 'weight-balance', '9-2022', '76 KB', 'excluded-aircraft-specific', 'Aircraft-specific loading data.', 'unknown'),
   g('DC3 W&B.xls 09-2022.xlsx', 'weight-balance', '9-2022', '36 KB', 'excluded-aircraft-specific', undefined, 'unknown'),
   g('DC3 W&B Document.pdf', 'weight-balance', '7-2022', '8.7 MB', 'too-large', 'Over the 5 MB extraction limit.', 'unknown'),
@@ -57,6 +58,9 @@ export const INVENTORY: InventoryItem[] = [
   g('Hamilton Standard Propeller Training manual.pdf', 'reference', '3-2024', '56 MB', 'too-large'),
   g('dc-3-oral-exam.ppt', 'study', '3-2024', '75 MB', 'too-large'),
   g('DC-3 Study Notes.pdf', 'study', '4-2015', '1.6 MB', 'source', 'Another operator’s C-47/DC-3 study notes (scanned; read by OCR). Used selectively in explanations, always labeled; where it differs from the GTM the difference is flagged and the GTM governs.'),
+  g('paa-instruct.pdf', 'study', '7-1952', '143 KB', 'source', 'Airline flight instructor’s guide (DC-3A), 1952. Used in the “Other references” chapter. Checked: 47 pages, complete.'),
+  g('DC-3-Operations-Manual.pdf', 'reference', '2022', '8.4 MB', 'not-yet-used', 'Flight-simulator add-on guide, not a source for the real airplane. Checked: 23 pages, complete.'),
+  g('69d52b85a1b5e.pdf', 'manual', '2-1968', '23.5 MB', 'too-large', 'USAF/Navy C-47 flight manual (T.O. 1C-47-1). Over the 10 MB download limit; only the first 80 pages were read, and used in the “Other references” chapter.'),
   g('DC-3 Questions.pdf', 'study', '4-2015', '324 KB', 'not-yet-used'),
   g('DC-3 FAR 61.58 documentation.pdf', 'paperwork', '7-2013', '125 KB', 'not-technical'),
   g('61.58 Letter from John Boatright.pdf', 'paperwork', '7-2013', '1.4 MB', 'not-technical'),

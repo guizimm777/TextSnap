@@ -5,11 +5,11 @@
 export interface SourceDoc {
   id: string; // e.g. "GTM-05"
   title: string;
-  file: string; // file name in Dropbox and in public/sources/
-  dropboxPath: string; // display path in the user's Dropbox
+  file: string; // file name in Google Drive and in public/sources/
+  driveId?: string; // Google Drive file id (filled in from data/driveIds.ts)
   revision: string; // date printed on the pages
   /** How printed page numbers map to PDF page indexes (1-based). */
-  pageMap: { kind: 'chapter'; chapter: number } | { kind: 'identity' } | { kind: 'offset'; offset: number };
+  pageMap: { kind: 'chapter'; chapter: number } | { kind: 'identity' } | { kind: 'offset'; offset: number } | { kind: 'printed' }; // 'printed': page labels such as 2-12 that cannot be mapped to a PDF page
   notes?: string;
 }
 

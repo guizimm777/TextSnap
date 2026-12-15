@@ -9,7 +9,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { CHAPTERS, QUESTIONS, questionById } from '../src/data/course';
 import { flatPages } from '../src/lib/course';
-import { dropboxUrl, pdfIndex, sourceById } from '../src/data/sources';
+import { driveUrl, pdfIndex, sourceById } from '../src/data/sources';
 import { EXPLAIN } from '../src/data/explain/all';
 
 // Resolved with require so a globally installed Playwright also works.
@@ -153,7 +153,7 @@ async function testNarration(page: Page) {
 
 async function testSourceLinks(page: Page) {
   console.log(' Source links');
-  // Without local PDFs, links open the Dropbox preview of the right file.
+  // Without local PDFs, links open the Google Drive file.
   await page.goto(BASE + '#/learn/fuel/2');
   const links = page.locator('a[data-src-doc]');
   const n = await links.count();
@@ -165,9 +165,9 @@ async function testSourceLinks(page: Page) {
     const printed = (await a.getAttribute('data-src-page'))!;
     const want = pdfIndex(doc, printed);
     if (String(want ?? '') !== (await a.getAttribute('data-pdf-page'))) ok = false;
-    if ((await a.getAttribute('href')) !== dropboxUrl(doc)) ok = false;
+    if ((await a.getAttribute('href')) !== driveUrl(doc)) ok = false;
   }
-  check(ok, 'Every link names the right PDF page and opens the right Dropbox file');
+  check(ok, 'Every link names the right PDF page and opens the right Google Drive file');
 
   // With a local copy present, the link jumps to the exact PDF page.
   await page.route('**/sources/*.pdf', (r) => r.fulfill({ status: 200, contentType: 'application/pdf', body: '%PDF-1.4' }));
@@ -183,7 +183,7 @@ async function testSourceLinks(page: Page) {
 
   // Every source reference in the content resolves to a PDF page.
   let bad = 0;
-  for (const q of QUESTIONS) if (pdfIndex(sourceById(q.source.doc)!, q.source.page) == null) bad++;
+  for (const q of QUESTIONS) if (sourceById(q.source.doc)!.pageMap.kind !== 'printed' && pdfIndex(sourceById(q.source.doc)!, q.source.page) == null) bad++;
   check(bad === 0, 'Every question source resolves to a PDF page');
 }
 

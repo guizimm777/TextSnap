@@ -52,7 +52,7 @@ export default function Sources() {
         </section>
         <section>
           <h2>Usage rights</h2>
-          <p>GTM 0.4: the manuals are © Gryder Networks, LLC; they may be copied for personal use and distributed free of charge if accompanied by the full preface and disclaimer. This course quotes and paraphrases them for personal study and links to your own Dropbox copies; it does not redistribute the PDFs (public/sources is git-ignored).</p>
+          <p>GTM 0.4: the manuals are © Gryder Networks, LLC; they may be copied for personal use and distributed free of charge if accompanied by the full preface and disclaimer. This course quotes and paraphrases them for personal study and links to your own copies in Google Drive; it does not redistribute the PDFs (public/sources is git-ignored).</p>
         </section>
       </main>
     </div>

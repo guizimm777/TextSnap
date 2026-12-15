@@ -12,4 +12,8 @@ export const VARIANTS: Record<string, { name: string; description: string }> = {
     name: 'DC-3 certified for known icing (some aircraft)',
     description: 'GTM 1.2: “Some DC-3 aircraft are also certified for flight in known icing conditions.” Applies only to those aircraft.',
   },
+  'refs-other': {
+    name: 'Other references (not the GTM configuration)',
+    description: 'A USAF/Navy C-47 flight manual and a 1952 airline instructor’s guide. Equipment, limits and speeds can differ from the GTM airplane; the GTM governs this course.',
+  },
 };
